@@ -121,6 +121,17 @@ links:
           - minecraft:netherite_leggings
           - minecraft:netherite_boots
           - minecraft:turtle_helmet
+          - $Fulkor Lib
+          - fulkor_lib:cryo_spear
+          - fulkor_lib:pyro_spear
+          - fulkor_lib:electro_spear
+          - fulkor_lib:hydro_spear
+          - fulkor_lib:primogem
+          - fulkor_lib:artifact_flower
+          - fulkor_lib:artifact_plume
+          - fulkor_lib:artifact_sands
+          - fulkor_lib:artifact_goblet
+          - fulkor_lib:artifact_circlet
     oritem:
         desc: A list or single item used as an ingredient for this recipe.
         type: or
