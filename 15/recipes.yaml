@@ -132,6 +132,11 @@ links:
           - fulkor_lib:artifact_sands
           - fulkor_lib:artifact_goblet
           - fulkor_lib:artifact_circlet
+          - fulkor_lib:sword
+          - fulkor_lib:claymore
+          - fulkor_lib:polearm
+          - fulkor_lib:catalyst
+          - fulkor_lib:bow
     oritem:
         desc: A list or single item used as an ingredient for this recipe.
         type: or

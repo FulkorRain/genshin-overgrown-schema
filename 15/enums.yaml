@@ -53,7 +53,7 @@ links:
     game_event_tag:
         enum: ['allay_can_listen','ignore_vibrations_sneaking','shrieker_can_listen','vibrations','warden_can_listen']
     item_tag_files:
-        enum: ['origins:ignore_diet','origins:meat','origins:ranged_weapons']
+        enum: [$Origins,'origins:ignore_diet','origins:meat','origins:ranged_weapons',$Fulkor Lib,'fulkor_lib:weapon/sword','fulkor_lib:weapon/claymore','fulkor_lib:weapon/polearm','fulkor_lib:weapon/catalyst','fulkor_lib:weapon/bow']
     level_event:
         enum: [$Block Breaking,2001,$Waxing Copper,3003,$Removing Wax,3004,$Removing Oxidation,3005]
     meta_keybind:

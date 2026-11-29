@@ -289,6 +289,8 @@ links:
                 desc: An item data pack tag.
                 helper:
                     title: Item Tag
+                    id: enums
+                    list: item_tag_files
                     folder: tags/items
                 link: identifier
             count:

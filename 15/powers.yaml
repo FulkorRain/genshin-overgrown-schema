@@ -463,8 +463,28 @@ links:
                       - fulkor_lib:origin_in_party
                       - fulkor_lib:power_in_party
                       - fulkor_lib:quest_progress
+                      - fulkor_lib:matching_weapon
+                      - fulkor_lib:has_summon
 
                     more:
+                        string-fulkor_lib:matching_weapon:
+                            hand:
+                                desc: "either = one of the two hands is enough, both = both hands must. Default mainhand."
+                                link: fulkor_hand
+                                unspec: true
+                        string-fulkor_lib:has_summon:
+                            summon:
+                                desc: "Count only this summon. Default any summon."
+                                link: identifier
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 1."
+                                type: integer
+                                unspec: true
                         string-fulkor_lib:in_domain:
                             domain:
                                 desc: "In that domain; left out = in any domain."
@@ -553,8 +573,8 @@ links:
                                 link: genshin_element
                                 unspec: true
                             weapon:
-                                desc: Stored for later; nothing reads it yet.
-                                type: string
+                                desc: The character can only use and hit with weapons of this type.
+                                link: fulkor_weapon_type
                                 unspec: true
                         string-fulkor_lib:affected_aura:
                             element:
@@ -2825,11 +2845,71 @@ links:
                       - fulkor_lib:stop_camera
                       - fulkor_lib:play_pose
                       - fulkor_lib:stop_pose
+                      - fulkor_lib:shoot
                     more:
+                        string-fulkor_lib:shoot:
+                            damage:
+                                desc: "Base damage of each hit. Default 1."
+                                type: number
+                                min: 0
+                                max: 10000
+                                unspec: true
+                            element:
+                                desc: "Default owner (the shooter's genshin_info element)."
+                                link: fulkor_element_owner
+                                unspec: true
+                            gauge:
+                                desc: "Default 1."
+                                type: number
+                                min: 0
+                                max: 100
+                                unspec: true
+                            category:
+                                desc: "Default skill."
+                                link: genshin_category
+                                unspec: true
+                            application_cooldown:
+                                desc: "Ticks. Default 0."
+                                type: integer
+                                min: 0
+                                max: 72000
+                                unspec: true
+                            aoe:
+                                desc: "Splash where it stops."
+                                link: fulkor_aoe
+                                unspec: true
+                            projectile:
+                                desc: "All defaults if left out."
+                                link: fulkor_projectile
+                                unspec: true
+                            count:
+                                desc: "Shots at once. Default 1."
+                                type: integer
+                                min: 1
+                                max: 64
+                                unspec: true
+                            spread:
+                                desc: "Fan width in degrees for count above 1. Default 0."
+                                type: number
+                                min: 0
+                                max: 180
+                                unspec: true
+                            sound:
+                                desc: "Played at the shooter."
+                                link: meta_sound_event
+                                unspec: true
+                            hit_action:
+                                desc: "Actor = shooter, target = each entity hit."
+                                link: bientity_action
+                                unspec: true
+                            impact_action:
+                                desc: "Runs on a marker where it stops (commands run there)."
+                                link: entity_action
+                                unspec: true
                         string-fulkor_lib:send_event:
                             event:
                                 desc: "The event id (any id you make up)."
-                                link: identifier
+                                link: fulkor_event_id
                                 required: true
                             on:
                                 desc: "Bi-entity: who receives it (the other one is the sender / actor). Default target."
@@ -4122,12 +4202,100 @@ links:
                       - fulkor_lib:action_on_party
                       - fulkor_lib:enter_domain
                       - fulkor_lib:leave_domain
+                      - fulkor_lib:shoot
+                      - fulkor_lib:summon
+                      - fulkor_lib:dismiss_summons
 
                     more:
+                        string-fulkor_lib:shoot:
+                            damage:
+                                desc: "Base damage of each hit. Default 1."
+                                type: number
+                                min: 0
+                                max: 10000
+                                unspec: true
+                            element:
+                                desc: "Default owner (the shooter's genshin_info element)."
+                                link: fulkor_element_owner
+                                unspec: true
+                            gauge:
+                                desc: "Default 1."
+                                type: number
+                                min: 0
+                                max: 100
+                                unspec: true
+                            category:
+                                desc: "Default skill."
+                                link: genshin_category
+                                unspec: true
+                            application_cooldown:
+                                desc: "Ticks. Default 0."
+                                type: integer
+                                min: 0
+                                max: 72000
+                                unspec: true
+                            aoe:
+                                desc: "Splash where it stops."
+                                link: fulkor_aoe
+                                unspec: true
+                            projectile:
+                                desc: "All defaults if left out."
+                                link: fulkor_projectile
+                                unspec: true
+                            count:
+                                desc: "Shots at once. Default 1."
+                                type: integer
+                                min: 1
+                                max: 64
+                                unspec: true
+                            spread:
+                                desc: "Fan width in degrees for count above 1. Default 0."
+                                type: number
+                                min: 0
+                                max: 180
+                                unspec: true
+                            sound:
+                                desc: "Played at the shooter."
+                                link: meta_sound_event
+                                unspec: true
+                            hit_action:
+                                desc: "Actor = shooter, target = each entity hit."
+                                link: bientity_action
+                                unspec: true
+                            impact_action:
+                                desc: "Runs on a marker where it stops (commands run there)."
+                                link: entity_action
+                                unspec: true
+                        string-fulkor_lib:summon:
+                            summon:
+                                desc: "Which summon (a summon file id)."
+                                link: identifier
+                                required: true
+                            count:
+                                desc: "How many. Default 1."
+                                type: integer
+                                min: 1
+                                max: 64
+                                unspec: true
+                            position:
+                                desc: "front = in front on the ground, self = next to them, look = where they look. Default front."
+                                link: fulkor_summon_position
+                                unspec: true
+                            distance:
+                                desc: "For front and look. Default 2."
+                                type: number
+                                min: 0
+                                max: 64
+                                unspec: true
+                        string-fulkor_lib:dismiss_summons:
+                            summon:
+                                desc: "Only this summon. Default all of them."
+                                link: identifier
+                                unspec: true
                         string-fulkor_lib:send_event:
                             event:
                                 desc: "The event id (any id you make up)."
-                                link: identifier
+                                link: fulkor_event_id
                                 required: true
                             on:
                                 desc: "Bi-entity: who receives it (the other one is the sender / actor). Default target."
@@ -7503,6 +7671,7 @@ links:
           - fulkor_lib:action_on_event
           - fulkor_lib:party_info
           - fulkor_lib:questline
+          - fulkor_lib:elemental_infusion
     power_meta:
         type: object
         show: true
@@ -7561,6 +7730,31 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:elemental_infusion:
+                        element:
+                            desc: "Element the hits become. Default the holder's genshin_info element."
+                            link: genshin_element
+                            unspec: true
+                        categories:
+                            desc: "Which physical hits convert. Default both."
+                            link: fulkor_infusion_category_list
+                            unspec: true
+                        weapons:
+                            desc: "Only while the main hand holds one of these types. Default any (fists too)."
+                            link: fulkor_weapon_type_list
+                            unspec: true
+                        gauge:
+                            desc: "Gauge of converted hits. Default 1."
+                            type: number
+                            min: 0
+                            max: 100
+                            unspec: true
+                        application_cooldown:
+                            desc: "Ticks per target between element applications (0 = every hit). Default 60."
+                            type: integer
+                            min: 0
+                            max: 72000
+                            unspec: true
                     string-fulkor_lib:action_on_ability:
                         ability:
                             desc: "Which ability to listen to. Default both skill and burst."
@@ -7582,7 +7776,7 @@ links:
                     string-fulkor_lib:action_on_event:
                         event:
                             desc: "The event id(s). Built-in: fulkor_lib:domain_start, domain_wave, domain_complete, domain_fail, party_join, party_leave."
-                            link: identifier_single_or_array
+                            link: fulkor_event_or_list
                             required: true
                         entity_action:
                             desc: "Runs on the holder (who received it)."
@@ -7640,8 +7834,8 @@ links:
                             link: genshin_element
                             unspec: true
                         weapon:
-                            desc: Stored for later; nothing reads it yet.
-                            type: string
+                            desc: The character can only use and hit with weapons of this type.
+                            link: fulkor_weapon_type
                             unspec: true
                     string-fulkor_lib:action_when_healed:
                         entity_action:
@@ -12230,6 +12424,159 @@ links:
                 desc: "The value to compare to."
                 type: integer
                 required: true
+    fulkor_weapon_type:
+        enum: [sword, claymore, polearm, catalyst, bow]
+    fulkor_element_owner:
+        enum: [owner, pyro, hydro, electro, cryo, anemo, geo, dendro, physical]
+    fulkor_color:
+        unspec: true
+        or:
+          - title: hex
+            type: string
+          - title: integer
+            type: integer
+    fulkor_infusion_category:
+        enum: [normal_attack, charged_attack]
+    fulkor_hand:
+        enum: [mainhand, offhand, either, both]
+    fulkor_summon_position:
+        enum: [front, self, look]
+    fulkor_event_values:
+        enum:
+          - $Domains
+          - fulkor_lib:domain_start
+          - fulkor_lib:domain_wave
+          - fulkor_lib:domain_complete
+          - fulkor_lib:domain_fail
+          - $Party
+          - fulkor_lib:party_join
+          - fulkor_lib:party_leave
+          - $Weapons
+          - fulkor_lib:bow_normal_attack
+          - fulkor_lib:bow_charged_attack
+          - fulkor_lib:bow_charged_hit
+          - fulkor_lib:bow_charged_impact
+          - fulkor_lib:catalyst_attack
+          - $Summons
+          - fulkor_lib:summon_attack
+          - fulkor_lib:summon_end
+    fulkor_event_id:
+        helper:
+            title: Events
+            id: powers
+            list: fulkor_event_values
+            tabs: true
+        link: identifier
+    fulkor_event_or_list:
+        helper:
+            title: Events
+            id: powers
+            list: fulkor_event_values
+            tabs: true
+        unspec: true
+        or:
+          - title: single
+            link: identifier
+          - title: multiple
+            type: list
+            vals:
+                link: identifier
+    fulkor_weapon_type_list:
+        type: list
+        vals:
+            link: fulkor_weapon_type
+    fulkor_infusion_category_list:
+        type: list
+        vals:
+            link: fulkor_infusion_category
+    fulkor_aoe:
+        type: object
+        props:
+            radius:
+                desc: "Splash radius in blocks."
+                type: number
+                min: 0.1
+                max: 32
+                required: true
+            share:
+                desc: "Fraction of the damage dealt. Default 0.5."
+                type: number
+                min: 0
+                max: 100
+                unspec: true
+            gauge:
+                desc: "Default 1."
+                type: number
+                min: 0
+                max: 100
+                unspec: true
+    fulkor_projectile:
+        type: object
+        props:
+            speed:
+                desc: "Blocks per tick. Default 0.6."
+                type: number
+                min: 0.05
+                max: 5
+                unspec: true
+            homing:
+                desc: "0 = straight, 1 = turns fully every tick. Default 0.15."
+                type: number
+                min: 0
+                max: 1
+                unspec: true
+            seek_range:
+                desc: "Homing without a target: finds the nearest enemy ahead (0 = never). Default 8."
+                type: number
+                min: 0
+                max: 64
+                unspec: true
+            size:
+                desc: "How big it looks. Default 1."
+                type: number
+                min: 0.1
+                max: 4
+                unspec: true
+            hitbox:
+                desc: "Real hit size in blocks. Default 0.3 times size."
+                type: number
+                min: 0.05
+                max: 8
+                unspec: true
+            gravity:
+                desc: "Pull down per tick. Default 0."
+                type: number
+                min: 0
+                max: 1
+                unspec: true
+            pierce:
+                desc: "Extra entities it goes through. Default 0."
+                type: integer
+                min: 0
+                max: 100
+                unspec: true
+            through_blocks:
+                desc: "Default false."
+                enum: [true, false]
+                unspec: true
+            color:
+                desc: "A string like #RRGGBB, or an integer. Default the element's color."
+                link: fulkor_color
+                unspec: true
+            trail:
+                desc: "A simple particle id, e.g. minecraft:flame."
+                type: string
+                unspec: true
+            lifetime:
+                desc: "Ticks. Default 60."
+                type: integer
+                min: 1
+                max: 1200
+                unspec: true
+            glow:
+                desc: "Default true."
+                enum: [true, false]
+                unspec: true
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
@@ -12540,6 +12887,8 @@ links:
                             desc: Item tag to be used, e.g. arrows.
                             helper:
                                 title: Item Tag
+                                id: enums
+                                list: item_tag_files
                                 folder: tags/items
                             link: identifier
                         expand:
@@ -12927,6 +13276,8 @@ links:
                     desc: ID of an item tag.
                     helper:
                         title: Item Tag
+                        id: enums
+                        list: item_tag_files
                         folder: tags/items
                     link: identifier
           - title: simple_list
@@ -12951,6 +13302,8 @@ links:
                         desc: ID of an item tag.
                         helper:
                             title: Item Tag
+                            id: enums
+                            list: item_tag_files
                             folder: tags/items
                         link: identifier
     integer_amp:
