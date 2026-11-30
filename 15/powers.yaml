@@ -51,7 +51,9 @@ links:
                       - $Fulkor Lib
                       - fulkor_lib:affected_aura
                       - fulkor_lib:same_party
+                      - fulkor_lib:hunted
                     more:
+                        string-fulkor_lib:hunted: {}
                         string-fulkor_lib:same_party:
                             party_type:
                                 desc: "The actor and the target are in the same party (optionally of that type)."
@@ -465,8 +467,14 @@ links:
                       - fulkor_lib:quest_progress
                       - fulkor_lib:matching_weapon
                       - fulkor_lib:has_summon
+                      - fulkor_lib:hunted
 
                     more:
+                        string-fulkor_lib:hunted:
+                            role:
+                                desc: "target = someone hunts this entity, hunter = it hunts someone, both = either. Default target."
+                                enum: [target, hunter, both]
+                                unspec: true
                         string-fulkor_lib:matching_weapon:
                             hand:
                                 desc: "either = one of the two hands is enough, both = both hands must. Default mainhand."
@@ -2846,7 +2854,62 @@ links:
                       - fulkor_lib:play_pose
                       - fulkor_lib:stop_pose
                       - fulkor_lib:shoot
+                      - fulkor_lib:hunt
+                      - fulkor_lib:remove_hunt
                     more:
+                        string-fulkor_lib:hunt:
+                            permanent:
+                                desc: "Never times out; duration is ignored then. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            duration:
+                                desc: "Ticks. Default 200."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            max_range:
+                                desc: "Farther apart (or other dimension) = trail hidden until back in range. Default 48."
+                                type: number
+                                min: 2
+                                max: 128
+                                unspec: true
+                            update_ticks:
+                                desc: "How often the path is recalculated. Default 10."
+                                type: integer
+                                min: 2
+                                max: 200
+                                unspec: true
+                            draw_distance:
+                                desc: "Blocks of trail drawn from the hunter (0 = all the way). Default 24."
+                                type: number
+                                min: 0
+                                max: 128
+                                unspec: true
+                            color:
+                                desc: "Dust color: a string like #RRGGBB, or an integer. Default #8E1B1B."
+                                link: fulkor_color
+                                unspec: true
+                            spacing:
+                                desc: "Blocks between dust points. Default 0.35."
+                                type: number
+                                min: 0.1
+                                max: 4
+                                unspec: true
+                            height:
+                                desc: "Height above the ground. Default 0.15."
+                                type: number
+                                min: -1
+                                max: 4
+                                unspec: true
+                            visible_to:
+                                desc: "Who sees the trail. Default hunter."
+                                enum: [hunter, target, both, party, all]
+                                unspec: true
+                            fallback:
+                                desc: "When no walkable path exists. Default line."
+                                enum: [line, none]
+                                unspec: true
+                        string-fulkor_lib:remove_hunt: {}
                         string-fulkor_lib:shoot:
                             damage:
                                 desc: "Base damage of each hit. Default 1."
@@ -4205,8 +4268,14 @@ links:
                       - fulkor_lib:shoot
                       - fulkor_lib:summon
                       - fulkor_lib:dismiss_summons
+                      - fulkor_lib:remove_hunt
 
                     more:
+                        string-fulkor_lib:remove_hunt:
+                            role:
+                                desc: "End the hunts where this entity is the hunter, the target, or either. Default hunter."
+                                enum: [hunter, target, both]
+                                unspec: true
                         string-fulkor_lib:shoot:
                             damage:
                                 desc: "Base damage of each hit. Default 1."
@@ -4592,8 +4661,8 @@ links:
                                 link: number_or_expression
                                 required: true
                             operation:
-                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount).
-                                enum: [flat, percent, multiply_total]
+                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount), base adds to the stat's base so percent bonuses multiply it too.
+                                link: fulkor_stat_operation
                                 default: 0
                             duration:
                                 desc: Ticks. 0 = permanent until removed by its id.
@@ -4611,8 +4680,8 @@ links:
                                 desc: Leave out with only stat and id to remove that change instead.
                                 link: number_or_expression
                             operation:
-                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount).
-                                enum: [flat, percent, multiply_total]
+                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount), base adds to the stat's base so percent bonuses multiply it too.
+                                link: fulkor_stat_operation
                                 default: 0
                             duration:
                                 desc: Ticks. 0 = permanent until removed by its id.
@@ -7672,6 +7741,7 @@ links:
           - fulkor_lib:party_info
           - fulkor_lib:questline
           - fulkor_lib:elemental_infusion
+          - fulkor_lib:lifesteal
     power_meta:
         type: object
         show: true
@@ -7730,6 +7800,61 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:lifesteal:
+                        percent:
+                            desc: "Fraction of the damage dealt: 0.2 = 20% healed. Negative = the holder loses that share instead."
+                            type: number
+                            min: -100
+                            max: 100
+                            required: true
+                        max_per_hit:
+                            desc: "Most one hit can heal (or take, when negative)."
+                            type: number
+                            min: 0
+                            max: 10000
+                            unspec: true
+                        damage_condition:
+                            desc: "Like on modify_damage_dealt; its amount is the damage really dealt."
+                            link: damage_condition
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = holder, target = the one hit."
+                            link: bientity_condition
+                            unspec: true
+                        target_condition:
+                            desc: "Checked on the one hit."
+                            link: entity_condition
+                            unspec: true
+                        categories:
+                            desc: "Only hits of these Genshin categories. Empty = all."
+                            type: list
+                            vals:
+                                link: genshin_category
+                            unspec: true
+                        elements:
+                            desc: "Only hits of these elements (physical = non-elemental, vanilla hits included). Empty = all."
+                            type: list
+                            vals:
+                                link: genshin_element_physical
+                            unspec: true
+                        include_summons:
+                            desc: "Also count the holder's summons' hits. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        cooldown:
+                            desc: "Ticks between heals. Default 0."
+                            type: integer
+                            min: 0
+                            max: 72000
+                            unspec: true
+                        healing_bonus:
+                            desc: "Healing Bonus multiplies the heal and it fires the healing events. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        negative_as_damage:
+                            desc: "Only with a negative percent: true = a real hit on the holder (damage type fulkor_lib:lifesteal), false = health drained directly. Default false."
+                            enum: [true, false]
+                            unspec: true
                     string-fulkor_lib:elemental_infusion:
                         element:
                             desc: "Element the hits become. Default the holder's genshin_info element."
@@ -12577,6 +12702,8 @@ links:
                 desc: "Default true."
                 enum: [true, false]
                 unspec: true
+    fulkor_stat_operation:
+        enum: [flat, percent, multiply_total, base]
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
