@@ -52,7 +52,19 @@ links:
                       - fulkor_lib:affected_aura
                       - fulkor_lib:same_party
                       - fulkor_lib:hunted
+                      - fulkor_lib:ally_memosprite
+                      - fulkor_lib:memosprite_target
                     more:
+                        string-fulkor_lib:ally_memosprite:
+                            include_party:
+                                desc: "Also memosprites of the actor's party members. Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-fulkor_lib:memosprite_target:
+                            memosprite:
+                                desc: "Empty = any."
+                                link: identifier_single_or_array
+                                unspec: true
                         string-fulkor_lib:hunted: {}
                         string-fulkor_lib:same_party:
                             party_type:
@@ -466,10 +478,39 @@ links:
                       - fulkor_lib:power_in_party
                       - fulkor_lib:quest_progress
                       - fulkor_lib:matching_weapon
-                      - fulkor_lib:has_summon
                       - fulkor_lib:hunted
+                      - fulkor_lib:has_memosprite
+                      - fulkor_lib:is_memosprite
+                      - fulkor_lib:has_memosprite_target
 
                     more:
+                        string-fulkor_lib:has_memosprite:
+                            memosprite:
+                                desc: "Count only these. Empty = any."
+                                link: identifier_single_or_array
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 1."
+                                type: integer
+                                unspec: true
+                        string-fulkor_lib:is_memosprite:
+                            memosprite:
+                                desc: "Empty = any memosprite."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-fulkor_lib:has_memosprite_target:
+                            memosprite:
+                                desc: "Memomaster side: only these memosprites. Empty = any."
+                                link: identifier_single_or_array
+                                unspec: true
+                            target_condition:
+                                desc: "The target must pass it."
+                                link: entity_condition
+                                unspec: true
                         string-fulkor_lib:hunted:
                             role:
                                 desc: "target = someone hunts this entity, hunter = it hunts someone, both = either. Default target."
@@ -479,19 +520,6 @@ links:
                             hand:
                                 desc: "either = one of the two hands is enough, both = both hands must. Default mainhand."
                                 link: fulkor_hand
-                                unspec: true
-                        string-fulkor_lib:has_summon:
-                            summon:
-                                desc: "Count only this summon. Default any summon."
-                                link: identifier
-                                unspec: true
-                            comparison:
-                                desc: "Default >=."
-                                link: comparison
-                                unspec: true
-                            compare_to:
-                                desc: "Default 1."
-                                type: integer
                                 unspec: true
                         string-fulkor_lib:in_domain:
                             domain:
@@ -2853,10 +2881,19 @@ links:
                       - fulkor_lib:stop_camera
                       - fulkor_lib:play_pose
                       - fulkor_lib:stop_pose
-                      - fulkor_lib:shoot
                       - fulkor_lib:hunt
                       - fulkor_lib:remove_hunt
+                      - fulkor_lib:target_memosprite
                     more:
+                        string-fulkor_lib:target_memosprite:
+                            memosprite:
+                                desc: "Only that memosprite. Left out = all of the memomaster's."
+                                link: identifier
+                                unspec: true
+                            target_condition:
+                                desc: "Checked on the target first."
+                                link: entity_condition
+                                unspec: true
                         string-fulkor_lib:hunt:
                             permanent:
                                 desc: "Never times out; duration is ignored then. Default false."
@@ -2910,65 +2947,6 @@ links:
                                 enum: [line, none]
                                 unspec: true
                         string-fulkor_lib:remove_hunt: {}
-                        string-fulkor_lib:shoot:
-                            damage:
-                                desc: "Base damage of each hit. Default 1."
-                                type: number
-                                min: 0
-                                max: 10000
-                                unspec: true
-                            element:
-                                desc: "Default owner (the shooter's genshin_info element)."
-                                link: fulkor_element_owner
-                                unspec: true
-                            gauge:
-                                desc: "Default 1."
-                                type: number
-                                min: 0
-                                max: 100
-                                unspec: true
-                            category:
-                                desc: "Default skill."
-                                link: genshin_category
-                                unspec: true
-                            application_cooldown:
-                                desc: "Ticks. Default 0."
-                                type: integer
-                                min: 0
-                                max: 72000
-                                unspec: true
-                            aoe:
-                                desc: "Splash where it stops."
-                                link: fulkor_aoe
-                                unspec: true
-                            projectile:
-                                desc: "All defaults if left out."
-                                link: fulkor_projectile
-                                unspec: true
-                            count:
-                                desc: "Shots at once. Default 1."
-                                type: integer
-                                min: 1
-                                max: 64
-                                unspec: true
-                            spread:
-                                desc: "Fan width in degrees for count above 1. Default 0."
-                                type: number
-                                min: 0
-                                max: 180
-                                unspec: true
-                            sound:
-                                desc: "Played at the shooter."
-                                link: meta_sound_event
-                                unspec: true
-                            hit_action:
-                                desc: "Actor = shooter, target = each entity hit."
-                                link: bientity_action
-                                unspec: true
-                            impact_action:
-                                desc: "Runs on a marker where it stops (commands run there)."
-                                link: entity_action
-                                unspec: true
                         string-fulkor_lib:send_event:
                             event:
                                 desc: "The event id (any id you make up)."
@@ -4265,101 +4243,67 @@ links:
                       - fulkor_lib:action_on_party
                       - fulkor_lib:enter_domain
                       - fulkor_lib:leave_domain
-                      - fulkor_lib:shoot
-                      - fulkor_lib:summon
-                      - fulkor_lib:dismiss_summons
                       - fulkor_lib:remove_hunt
+                      - fulkor_lib:summon_memosprite
+                      - fulkor_lib:dismiss_memosprite
+                      - fulkor_lib:cast_memosprite_skill
+                      - fulkor_lib:at_memosprite_target
 
                     more:
+                        string-fulkor_lib:summon_memosprite:
+                            memosprite:
+                                desc: "Which memosprite (a memosprite file id)."
+                                link: identifier
+                                required: true
+                            position:
+                                desc: "front = distance blocks ahead (default 2), self = at the memomaster, look = where they aim, up to distance blocks (default 16). Default front."
+                                link: fulkor_summon_position
+                                unspec: true
+                            distance:
+                                desc: "Blocks. The default depends on position."
+                                type: number
+                                min: 0
+                                max: 64
+                                unspec: true
+                        string-fulkor_lib:dismiss_memosprite:
+                            memosprite:
+                                desc: "Only that memosprite. Left out = the oldest one."
+                                link: identifier
+                                unspec: true
+                            all:
+                                desc: "All of them (or all with that id). Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-fulkor_lib:cast_memosprite_skill:
+                            memosprite:
+                                desc: "Which memosprite."
+                                link: identifier
+                                required: true
+                            slot:
+                                desc: "Which slot to use."
+                                link: fulkor_memosprite_slot
+                                required: true
+                        string-fulkor_lib:at_memosprite_target:
+                            bientity_action:
+                                desc: "Actor = see actor, target = the target."
+                                link: bientity_action
+                                required: true
+                            memosprite:
+                                desc: "Memomaster side: only these memosprites. Empty = any."
+                                link: identifier_single_or_array
+                                unspec: true
+                            actor:
+                                desc: "Memomaster side: who acts. In a memosprite's own power the memosprite always acts. Default self."
+                                link: fulkor_memosprite_actor
+                                unspec: true
+                            target_condition:
+                                desc: "Only targets passing it."
+                                link: entity_condition
+                                unspec: true
                         string-fulkor_lib:remove_hunt:
                             role:
                                 desc: "End the hunts where this entity is the hunter, the target, or either. Default hunter."
                                 enum: [hunter, target, both]
-                                unspec: true
-                        string-fulkor_lib:shoot:
-                            damage:
-                                desc: "Base damage of each hit. Default 1."
-                                type: number
-                                min: 0
-                                max: 10000
-                                unspec: true
-                            element:
-                                desc: "Default owner (the shooter's genshin_info element)."
-                                link: fulkor_element_owner
-                                unspec: true
-                            gauge:
-                                desc: "Default 1."
-                                type: number
-                                min: 0
-                                max: 100
-                                unspec: true
-                            category:
-                                desc: "Default skill."
-                                link: genshin_category
-                                unspec: true
-                            application_cooldown:
-                                desc: "Ticks. Default 0."
-                                type: integer
-                                min: 0
-                                max: 72000
-                                unspec: true
-                            aoe:
-                                desc: "Splash where it stops."
-                                link: fulkor_aoe
-                                unspec: true
-                            projectile:
-                                desc: "All defaults if left out."
-                                link: fulkor_projectile
-                                unspec: true
-                            count:
-                                desc: "Shots at once. Default 1."
-                                type: integer
-                                min: 1
-                                max: 64
-                                unspec: true
-                            spread:
-                                desc: "Fan width in degrees for count above 1. Default 0."
-                                type: number
-                                min: 0
-                                max: 180
-                                unspec: true
-                            sound:
-                                desc: "Played at the shooter."
-                                link: meta_sound_event
-                                unspec: true
-                            hit_action:
-                                desc: "Actor = shooter, target = each entity hit."
-                                link: bientity_action
-                                unspec: true
-                            impact_action:
-                                desc: "Runs on a marker where it stops (commands run there)."
-                                link: entity_action
-                                unspec: true
-                        string-fulkor_lib:summon:
-                            summon:
-                                desc: "Which summon (a summon file id)."
-                                link: identifier
-                                required: true
-                            count:
-                                desc: "How many. Default 1."
-                                type: integer
-                                min: 1
-                                max: 64
-                                unspec: true
-                            position:
-                                desc: "front = in front on the ground, self = next to them, look = where they look. Default front."
-                                link: fulkor_summon_position
-                                unspec: true
-                            distance:
-                                desc: "For front and look. Default 2."
-                                type: number
-                                min: 0
-                                max: 64
-                                unspec: true
-                        string-fulkor_lib:dismiss_summons:
-                            summon:
-                                desc: "Only this summon. Default all of them."
-                                link: identifier
                                 unspec: true
                         string-fulkor_lib:send_event:
                             event:
@@ -7742,6 +7686,7 @@ links:
           - fulkor_lib:questline
           - fulkor_lib:elemental_infusion
           - fulkor_lib:lifesteal
+          - fulkor_lib:action_on_memosprite
     power_meta:
         type: object
         show: true
@@ -7800,6 +7745,48 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:action_on_memosprite:
+                        event:
+                            desc: "Which events."
+                            link: fulkor_memosprite_event_or_list
+                            required: true
+                        memosprite:
+                            desc: "Empty = any."
+                            link: identifier_single_or_array
+                            unspec: true
+                        reason:
+                            desc: "For dismissed. Empty = any."
+                            link: fulkor_dismiss_reason_or_list
+                            unspec: true
+                        slot:
+                            desc: "For skill_use. Empty = any."
+                            link: fulkor_memosprite_slot_or_list
+                            unspec: true
+                        target_condition:
+                            desc: "For hit and kill: checked on the one hit or killed."
+                            link: entity_condition
+                            unspec: true
+                        entity_action:
+                            desc: "On the memomaster."
+                            link: entity_action
+                            unspec: true
+                        memosprite_action:
+                            desc: "On the memosprite (if still there)."
+                            link: entity_action
+                            unspec: true
+                        bientity_action:
+                            desc: "Actor = memomaster, target = memosprite."
+                            link: bientity_action
+                            unspec: true
+                        target_action:
+                            desc: "For hit and kill: on the one hit or killed."
+                            link: entity_action
+                            unspec: true
+                        cooldown:
+                            desc: "Ticks between runs. Default 0."
+                            type: integer
+                            min: 0
+                            unspec: true
                     string-fulkor_lib:lifesteal:
                         percent:
                             desc: "Fraction of the damage dealt: 0.2 = 20% healed. Negative = the holder loses that share instead."
@@ -7836,10 +7823,6 @@ links:
                             type: list
                             vals:
                                 link: genshin_element_physical
-                            unspec: true
-                        include_summons:
-                            desc: "Also count the holder's summons' hits. Default false."
-                            enum: [true, false]
                             unspec: true
                         cooldown:
                             desc: "Ticks between heals. Default 0."
@@ -12582,9 +12565,12 @@ links:
           - fulkor_lib:bow_charged_hit
           - fulkor_lib:bow_charged_impact
           - fulkor_lib:catalyst_attack
-          - $Summons
-          - fulkor_lib:summon_attack
-          - fulkor_lib:summon_end
+          - $Memosprites
+          - fulkor_lib:memosprite_summoned
+          - fulkor_lib:memosprite_dismissed
+          - fulkor_lib:memosprite_hit
+          - fulkor_lib:memosprite_kill
+          - fulkor_lib:memosprite_skill_use
     fulkor_event_id:
         helper:
             title: Events
@@ -12614,96 +12600,43 @@ links:
         type: list
         vals:
             link: fulkor_infusion_category
-    fulkor_aoe:
-        type: object
-        props:
-            radius:
-                desc: "Splash radius in blocks."
-                type: number
-                min: 0.1
-                max: 32
-                required: true
-            share:
-                desc: "Fraction of the damage dealt. Default 0.5."
-                type: number
-                min: 0
-                max: 100
-                unspec: true
-            gauge:
-                desc: "Default 1."
-                type: number
-                min: 0
-                max: 100
-                unspec: true
-    fulkor_projectile:
-        type: object
-        props:
-            speed:
-                desc: "Blocks per tick. Default 0.6."
-                type: number
-                min: 0.05
-                max: 5
-                unspec: true
-            homing:
-                desc: "0 = straight, 1 = turns fully every tick. Default 0.15."
-                type: number
-                min: 0
-                max: 1
-                unspec: true
-            seek_range:
-                desc: "Homing without a target: finds the nearest enemy ahead (0 = never). Default 8."
-                type: number
-                min: 0
-                max: 64
-                unspec: true
-            size:
-                desc: "How big it looks. Default 1."
-                type: number
-                min: 0.1
-                max: 4
-                unspec: true
-            hitbox:
-                desc: "Real hit size in blocks. Default 0.3 times size."
-                type: number
-                min: 0.05
-                max: 8
-                unspec: true
-            gravity:
-                desc: "Pull down per tick. Default 0."
-                type: number
-                min: 0
-                max: 1
-                unspec: true
-            pierce:
-                desc: "Extra entities it goes through. Default 0."
-                type: integer
-                min: 0
-                max: 100
-                unspec: true
-            through_blocks:
-                desc: "Default false."
-                enum: [true, false]
-                unspec: true
-            color:
-                desc: "A string like #RRGGBB, or an integer. Default the element's color."
-                link: fulkor_color
-                unspec: true
-            trail:
-                desc: "A simple particle id, e.g. minecraft:flame."
-                type: string
-                unspec: true
-            lifetime:
-                desc: "Ticks. Default 60."
-                type: integer
-                min: 1
-                max: 1200
-                unspec: true
-            glow:
-                desc: "Default true."
-                enum: [true, false]
-                unspec: true
     fulkor_stat_operation:
         enum: [flat, percent, multiply_total, base]
+    fulkor_memosprite_slot:
+        enum: [skill_1, skill_2, skill_3, on_summon, on_resummon, on_target, general_power]
+    fulkor_dismiss_reason:
+        enum: [timeout, killed, replaced, dismissed, memomaster_died, memomaster_left, unloaded]
+    fulkor_memosprite_event:
+        enum: [summoned, dismissed, hit, kill, skill_use]
+    fulkor_memosprite_slot_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: fulkor_memosprite_slot
+          - title: multiple
+            type: list
+            vals:
+              link: fulkor_memosprite_slot
+    fulkor_dismiss_reason_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: fulkor_dismiss_reason
+          - title: multiple
+            type: list
+            vals:
+              link: fulkor_dismiss_reason
+    fulkor_memosprite_event_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: fulkor_memosprite_event
+          - title: multiple
+            type: list
+            vals:
+              link: fulkor_memosprite_event
+    fulkor_memosprite_actor:
+        enum: [self, memosprite]
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
@@ -12963,7 +12896,7 @@ links:
         helper:
             title: Entity Type
             id: enums
-            list: [mob_type,object_entity,projectile_type]
+            list: [mob_type,object_entity,projectile_type,fulkor_entity_type]
         link: identifier
     entity_type_tag:
         helper:

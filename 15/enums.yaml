@@ -40,6 +40,8 @@ links:
         enum: ['aqua_affinity','bane_of_arthropods','blast_protection','breach','channeling','binding_curse','vanishing_curse','density','depth_strider','efficiency','feather_falling','fire_aspect','fire_protection','flame','fortune','frost_walker','impaling','infinity','knockback','looting','loyalty','luck_of_the_sea','lure','mending','multishot','piercing','power','projectile_protection','protection','punch','quick_charge','respiration','riptide','sharpness','silk_touch','smite','soul_speed','sweeping_edge','swift_sneak','thorns','unbreaking','wind_burst','cleaving']
     entity_data:
         enum: ['no_gravity','invulnerable','silent','glowing','invisible','custom_name_visible','no_ai','fall_distance','air','fire_ticks']
+    fulkor_entity_type:
+        enum: ['$Fulkor Lib','fulkor_lib:memosprite']
     entity_type_tag:
         enum: ['aquatic','arrows','arthropod','axolotl_always_hostiles','axolotl_hunt_targets','beehive_inhabitors','can_breathe_under_water','can_turn_in_boats','deflects_projectiles','dismounts_underwater','fall_damage_immune','freeze_hurts_extra_types','freeze_immune_entity_types','frog_food','ignores_poison_and_regen','illager','illager_friends','immune_to_infested','immune_to_oozing','impact_projectiles','inverted_healing_and_harm','no_anger_from_wind_charge','non_controlling_rider','not_scary_for_pufferfish','powder_snow_walkable_mobs','raiders','redirectable_projectile','sensitive_to_bane_of_arthropods','sensitive_to_impaling','sensitive_to_smite','skeletons','undead','wither_friends','zombies','deflects_arrows','deflects_tridents','apoli:humanoid']
     features:
