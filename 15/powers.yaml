@@ -482,8 +482,28 @@ links:
                       - fulkor_lib:has_memosprite
                       - fulkor_lib:is_memosprite
                       - fulkor_lib:has_memosprite_target
+                      - fulkor_lib:weapon_refinement
 
                     more:
+                        string-fulkor_lib:weapon_refinement:
+                            compare_to:
+                                desc: "The rank to compare with. False when that hand holds no Genshin weapon (or another weapon than weapon)."
+                                type: integer
+                                min: 1
+                                max: 5
+                                required: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            hand:
+                                desc: "Default mainhand."
+                                enum: [mainhand, offhand]
+                                unspec: true
+                            weapon:
+                                desc: "Only these weapon ids (files under fulkor_lib/weapon/). Default any."
+                                link: identifier_single_or_array
+                                unspec: true
                         string-fulkor_lib:has_memosprite:
                             memosprite:
                                 desc: "Count only these. Empty = any."
@@ -3163,7 +3183,7 @@ links:
                                 link: bientity_action
                         string-fulkor_lib:genshin_heal:
                             amount:
-                                desc: Negative takes health away.
+                                desc: Negative takes health away (creative and spectator players are skipped).
                                 link: number_or_expression
                                 required: true
                             scaling:
@@ -4570,7 +4590,7 @@ links:
                                 link: bientity_action
                         string-fulkor_lib:genshin_heal:
                             amount:
-                                desc: Negative takes health away.
+                                desc: Negative takes health away (creative and spectator players are skipped).
                                 link: number_or_expression
                                 required: true
                             scaling:
@@ -7687,6 +7707,7 @@ links:
           - fulkor_lib:elemental_infusion
           - fulkor_lib:lifesteal
           - fulkor_lib:action_on_memosprite
+          - fulkor_lib:action_on_nearby_ability
     power_meta:
         type: object
         show: true
@@ -7745,6 +7766,54 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:action_on_nearby_ability:
+                        ability:
+                            desc: "skill and burst = players' own, memosprite_skill = a memosprite using any slot, both = skill + burst (not memosprite slots). Default both."
+                            link: fulkor_nearby_ability_or_list
+                            unspec: true
+                        slot:
+                            desc: "With memosprite_skill: only these slots. Empty = any."
+                            link: fulkor_memosprite_slot_or_list
+                            unspec: true
+                        who:
+                            desc: "Whose uses count (any of them is enough). party = players in the holder's party, party_memosprites = memosprites of the holder's party members (not the holder's own), my_memosprites = the holder's own. Default any."
+                            link: fulkor_nearby_who_or_list
+                            unspec: true
+                        range:
+                            desc: "Blocks between holder and user. The mod caps it at 25. Default 16."
+                            type: number
+                            min: 0
+                            max: 25
+                            unspec: true
+                        include_self:
+                            desc: "The holder's own Skill / Burst counts too. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        user_condition:
+                            desc: "Checked on the one who used it."
+                            link: entity_condition
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = holder, target = the one who used it."
+                            link: bientity_condition
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                            unspec: true
+                        user_action:
+                            desc: "Runs on the one who used it."
+                            link: entity_action
+                            unspec: true
+                        bientity_action:
+                            desc: "Actor = holder, target = the one who used it."
+                            link: bientity_action
+                            unspec: true
+                        cooldown:
+                            desc: "Ticks between runs. Default 0."
+                            type: integer
+                            min: 0
+                            unspec: true
                     string-fulkor_lib:action_on_memosprite:
                         event:
                             desc: "Which events."
@@ -7789,7 +7858,7 @@ links:
                             unspec: true
                     string-fulkor_lib:lifesteal:
                         percent:
-                            desc: "Fraction of the damage dealt: 0.2 = 20% healed. Negative = the holder loses that share instead."
+                            desc: "Fraction of the damage dealt: 0.2 = 20% healed. Negative = the holder loses that share instead (never in creative or spectator)."
                             type: number
                             min: -100
                             max: 100
@@ -12637,6 +12706,28 @@ links:
               link: fulkor_memosprite_event
     fulkor_memosprite_actor:
         enum: [self, memosprite]
+    fulkor_nearby_ability:
+        enum: [skill, burst, both, memosprite_skill]
+    fulkor_nearby_who:
+        enum: [any, players, memosprites, party, party_memosprites, my_memosprites]
+    fulkor_nearby_ability_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: fulkor_nearby_ability
+          - title: multiple
+            type: list
+            vals:
+              link: fulkor_nearby_ability
+    fulkor_nearby_who_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: fulkor_nearby_who
+          - title: multiple
+            type: list
+            vals:
+              link: fulkor_nearby_who
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
