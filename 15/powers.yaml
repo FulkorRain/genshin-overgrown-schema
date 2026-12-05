@@ -48,6 +48,11 @@ links:
                       - origins:and
                       - origins:or
                       - origins:chance
+                      - $More Apoli types
+                      - origins:grabbed
+                      - origins:possessing
+                      - origins:projectile_owner
+                      - origins:raycast
                       - $Fulkor Lib
                       - fulkor_lib:affected_aura
                       - fulkor_lib:same_party
@@ -55,6 +60,42 @@ links:
                       - fulkor_lib:ally_memosprite
                       - fulkor_lib:memosprite_target
                     more:
+                        string-origins:grabbed: {}
+                        string-origins:possessing: {}
+                        string-origins:projectile_owner: {}
+                        string-origins:raycast:
+                            distance:
+                                desc: "Ray length. Default the actor's reach."
+                                link: number_or_expression
+                                unspec: true
+                            block:
+                                desc: "Blocks stop the ray. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            shape_type:
+                                desc: "Which block shape counts. Default visual."
+                                enum: [collider, outline, visual]
+                                unspec: true
+                            fluid_handling:
+                                desc: "Which fluids stop the ray. Default any."
+                                enum: [any, none, source_only]
+                                unspec: true
+                            space:
+                                desc: "How direction is turned. Default world."
+                                link: space
+                                unspec: true
+                            direction:
+                                desc: "Ray direction. Default where the actor looks."
+                                link: vector
+                                unspec: true
+                            radius:
+                                desc: "Thickness of the ray (a box swept along it). Default 0."
+                                link: vector_or_number
+                                unspec: true
+                            cone_angle:
+                                desc: "Count the target if it's within this angle (degrees) of the ray."
+                                link: number_or_expression
+                                unspec: true
                         string-fulkor_lib:ally_memosprite:
                             include_party:
                                 desc: "Also memosprites of the actor's party members. Default false."
@@ -467,6 +508,14 @@ links:
                       - origins:team
                       - origins:xp_levels
                       - origins:xp_points
+                      - $More Apoli types
+                      - origins:grabbed
+                      - origins:in_entity_set
+                      - origins:possessed
+                      - origins:possessing
+                      - origins:stored_power
+                      - origins:tick_rate
+                      - origins:in_set
                       - $Fulkor Lib
                       - fulkor_lib:genshin_info
                       - fulkor_lib:affected_aura
@@ -483,8 +532,97 @@ links:
                       - fulkor_lib:is_memosprite
                       - fulkor_lib:has_memosprite_target
                       - fulkor_lib:weapon_refinement
+                      - fulkor_lib:energy
 
                     more:
+                        string-fulkor_lib:energy:
+                            compare_to:
+                                desc: "The value to compare with."
+                                link: number_or_expression
+                                required: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            of_max:
+                                desc: "true = compare energy / max (0 to 1). Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:grabbed: {}
+                        string-origins:in_entity_set:
+                            set:
+                                desc: "Only this entity-set power. Default any set."
+                                link: meta_power_id
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 1."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:possessed:
+                            bientity_condition:
+                                desc: "Checked with actor = the possessor, target = this entity."
+                                link: bientity_condition
+                                unspec: true
+                        string-origins:possessing:
+                            bientity_condition:
+                                desc: "Checked with actor = this entity, target = the host."
+                                link: bientity_condition
+                                unspec: true
+                        string-origins:stored_power:
+                            storage:
+                                desc: "Only this storage power. Default any storage."
+                                link: meta_power_id
+                                unspec: true
+                            power:
+                                desc: "Only this stored power. Default any."
+                                link: meta_power_id
+                                unspec: true
+                            tags:
+                                desc: "Only stored powers with one of these tags."
+                                link: apoli_string_or_list
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 1."
+                                type: integer
+                                unspec: true
+                        string-origins:tick_rate:
+                            scope:
+                                desc: "Which speed is read. Default entity."
+                                enum: [entity, chunk, dimension, server]
+                                unspec: true
+                            comparison:
+                                desc: "Compare the rate."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "The rate to compare with."
+                                link: number_or_expression
+                                unspec: true
+                            frozen:
+                                desc: "Must be frozen (true) or not."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:in_set:
+                            set:
+                                desc: "Only this entity-set power. Default any set."
+                                link: meta_power_id
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 1."
+                                link: number_or_expression
+                                unspec: true
                         string-fulkor_lib:weapon_refinement:
                             compare_to:
                                 desc: "The rank to compare with. False when that hand holds no Genshin weapon (or another weapon than weapon)."
@@ -953,6 +1091,10 @@ links:
                             compare_to:
                                 desc: The value at which the level of the specified enchantment will be compared to.
                                 type: integer
+                            use_modifications:
+                                desc: "true = count levels the way the game does (with level changes from powers); false = only the level written on the item. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:entity_group:
                             group:
                                 desc: Entity group required for the entity to pass the check.
@@ -1089,6 +1231,10 @@ links:
                             compare_to:
                                 desc: The value at which the food level of the player will be compared to.
                                 type: number
+                            kind:
+                                desc: "Both names are the same condition; this picks what is compared. Normally left out."
+                                enum: [food, saturation]
+                                unspec: true
                         string-origins:saturation_level:
                             comparison:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/saturation_level
@@ -1097,6 +1243,10 @@ links:
                             compare_to:
                                 desc: The value at which the saturation level of the player will be compared to.
                                 type: number
+                            kind:
+                                desc: "Both names are the same condition; this picks what is compared. Normally left out."
+                                enum: [food, saturation]
+                                unspec: true
                         string-origins:in_block:
                             block_condition:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/in_block
@@ -1178,6 +1328,12 @@ links:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/key_pressed
                                 desc: The keybinding to watch.
                                 link: keybind
+                            grace:
+                                desc: "Still counts as pressed for this many ticks after the key was released. Default 0."
+                                type: integer
+                                min: 0
+                                max: 40
+                                unspec: true
                         string-origins:key_held:
                             key:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/key_pressed
@@ -1649,6 +1805,10 @@ links:
                             compare_to:
                                 desc: The value at which the experience level of the player will be compared to.
                                 type: integer
+                            unit:
+                                desc: "Same idea as kind above. Normally left out."
+                                enum: [levels, points]
+                                unspec: true
                         string-origins:xp_points:
                             comparison:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/xp_points
@@ -1657,6 +1817,10 @@ links:
                             compare_to:
                                 desc: The value at which the experience points of the player will be compared to.
                                 type: integer
+                            unit:
+                                desc: "Same idea as kind above. Normally left out."
+                                enum: [levels, points]
+                                unspec: true
                         string-origins:accessory_equipped_count:
                             item_condition:
                                 href: https://0vergrown.github.io/Handbook/docs/compat/accessories/accessory_equipped_count/
@@ -2049,7 +2213,27 @@ links:
                       - origins:and
                       - origins:or
                       - origins:chance
+                      - $More Apoli types
+                      - origins:tick_rate
+                      - $Fulkor Lib
                     more:
+                        string-origins:tick_rate:
+                            scope:
+                                desc: "Which speed is read. Default chunk."
+                                enum: [entity, chunk, dimension, server]
+                                unspec: true
+                            comparison:
+                                desc: "Compare the rate."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "The rate to compare with."
+                                link: number_or_expression
+                                unspec: true
+                            frozen:
+                                desc: "Must be frozen (true) or not."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:all_of:
                             conditions:
@@ -2561,7 +2745,19 @@ links:
                       - origins:from_falling
                       - origins:out_of_world
                       - origins:unblockable
+                      - $More Apoli types
+                      - origins:source
+                      - $Fulkor Lib
                     more:
+                        string-origins:source:
+                            power:
+                                desc: "Only damage from this power. Default any."
+                                link: meta_power_id
+                                unspec: true
+                            source:
+                                desc: "Only if the power was granted from this power source (e.g. my_pack:weapon). Default any."
+                                link: identifier
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:all_of:
                             conditions:
@@ -2887,6 +3083,15 @@ links:
                       - origins:chance
                       - origins:raycast_between
                       - origins:remove_from_set
+                      - $More Apoli types
+                      - origins:both
+                      - origins:possess
+                      - origins:modify_resource
+                      - origins:switch_shape
+                      - origins:change_resource
+                      - origins:possession
+                      - origins:change_shape
+                      - origins:morph
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
@@ -2904,7 +3109,177 @@ links:
                       - fulkor_lib:hunt
                       - fulkor_lib:remove_hunt
                       - fulkor_lib:target_memosprite
+                      - fulkor_lib:modify_energy
                     more:
+                        string-fulkor_lib:modify_energy:
+                            amount:
+                                desc: "Read on the one acting. With add, negative = take energy away."
+                                link: number_or_expression
+                                required: true
+                            operation:
+                                desc: "set is always instant and never scaled. Default add."
+                                enum: [add, set]
+                                unspec: true
+                            mode:
+                                desc: "particles = energy particles that fly to the receiver. Default instant."
+                                enum: [instant, particles]
+                                unspec: true
+                            count:
+                                desc: "Particles only: how many particles share the amount. Default 1."
+                                type: integer
+                                min: 1
+                                max: 20
+                                unspec: true
+                            element:
+                                desc: "Particles only. White restores 100%, the receiver's own element 120%, another element 60%. Default the receiver's element (white if none)."
+                                link: fulkor_energy_element
+                                unspec: true
+                            scale_with_energy_recharge:
+                                desc: "Gains x (1 + the receiver's Energy Recharge stat). Default true."
+                                enum: [true, false]
+                                unspec: true
+                            on:
+                                desc: "Bi-entity only: whose energy changes. Default target."
+                                link: fulkor_on
+                                unspec: true
+                        string-origins:both:
+                            action:
+                                desc: "Runs once on each."
+                                link: entity_action
+                                required: true
+                        string-origins:possess:
+                            duration:
+                                desc: "Ticks. Default -1 (until ended)."
+                                link: number_or_expression
+                                unspec: true
+                            end_action:
+                                desc: "Runs when the possession ends."
+                                link: bientity_action
+                                unspec: true
+                            host_attacks:
+                                desc: "The possessed mob can attack. Default true."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:modify_resource:
+                            resource:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/modify_resource
+                                desc: The apoli:resource or apoli:cooldown power to change. Any power with a built-in cooldown works too.
+                                link: meta_local_power_id
+                            modifier:
+                                desc: The modifier applied to the power's current value. When from is set, only the modifier's operation is used, and the incoming value is the source slot.
+                                link: attribute_modifier
+                            position:
+                                desc: Which slot of a table resource to change. Leave it out on a table and every slot is changed. index and slot are accepted as aliases.
+                                aliases: [index,slot]
+                                unspec: true
+                                or:
+                                  - type: integer
+                                  - title: expression
+                                    link: expression
+                            from:
+                                desc: Copies from this resource instead of working out a value from the modifier.
+                                aliases: [from_resource]
+                                unspec: true
+                                link: meta_local_power_id
+                            from_position:
+                                desc: Which slot of from to read.
+                                aliases: [from_index,from_slot]
+                                unspec: true
+                                or:
+                                  - type: integer
+                                  - title: expression
+                                    link: expression
+                            side:
+                                desc: "Whose resource changes (alias recipient). Default target."
+                                enum: [actor, target]
+                                unspec: true
+                            from_side:
+                                desc: "Whose values expressions read (alias from_entity). Default the other side."
+                                enum: [actor, target]
+                                unspec: true
+                        string-origins:switch_shape:
+                            shape:
+                                href: https://0vergrown.github.io/Handbook/docs/compat/woodwalkers/switch_shape/
+                                desc: The entity type to become. Leave it out to clear the shape.
+                                link: entity_type
+                            nbt:
+                                desc: Extra NBT for the shape entity, for variants such as a cat's or a horse's.
+                                link: nbt
+                            action_on_success:
+                                desc: Runs on the player only if the shape actually changed. WoodWalkers refuses entity types on its blacklist, and an apoli:prevent_shape_change power can refuse too.
+                                link: entity_action
+                        string-origins:change_resource:
+                            resource:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/modify_resource
+                                desc: The apoli:resource or apoli:cooldown power to change. Any power with a built-in cooldown works too.
+                                link: meta_local_power_id
+                            modifier:
+                                desc: The modifier applied to the power's current value. When from is set, only the modifier's operation is used, and the incoming value is the source slot.
+                                link: attribute_modifier
+                            position:
+                                desc: Which slot of a table resource to change. Leave it out on a table and every slot is changed. index and slot are accepted as aliases.
+                                aliases: [index,slot]
+                                unspec: true
+                                or:
+                                  - type: integer
+                                  - title: expression
+                                    link: expression
+                            from:
+                                desc: Copies from this resource instead of working out a value from the modifier.
+                                aliases: [from_resource]
+                                unspec: true
+                                link: meta_local_power_id
+                            from_position:
+                                desc: Which slot of from to read.
+                                aliases: [from_index,from_slot]
+                                unspec: true
+                                or:
+                                  - type: integer
+                                  - title: expression
+                                    link: expression
+                            side:
+                                desc: "Whose resource changes (alias recipient). Default target."
+                                enum: [actor, target]
+                                unspec: true
+                            from_side:
+                                desc: "Whose values expressions read (alias from_entity). Default the other side."
+                                enum: [actor, target]
+                                unspec: true
+                        string-origins:possession:
+                            duration:
+                                desc: "Ticks. Default -1 (until ended)."
+                                link: number_or_expression
+                                unspec: true
+                            end_action:
+                                desc: "Runs when the possession ends."
+                                link: bientity_action
+                                unspec: true
+                            host_attacks:
+                                desc: "The possessed mob can attack. Default true."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:change_shape:
+                            shape:
+                                href: https://0vergrown.github.io/Handbook/docs/compat/woodwalkers/switch_shape/
+                                desc: The entity type to become. Leave it out to clear the shape.
+                                link: entity_type
+                            nbt:
+                                desc: Extra NBT for the shape entity, for variants such as a cat's or a horse's.
+                                link: nbt
+                            action_on_success:
+                                desc: Runs on the player only if the shape actually changed. WoodWalkers refuses entity types on its blacklist, and an apoli:prevent_shape_change power can refuse too.
+                                link: entity_action
+                        string-origins:morph:
+                            shape:
+                                href: https://0vergrown.github.io/Handbook/docs/compat/woodwalkers/switch_shape/
+                                desc: The entity type to become. Leave it out to clear the shape.
+                                link: entity_type
+                            nbt:
+                                desc: Extra NBT for the shape entity, for variants such as a cat's or a horse's.
+                                link: nbt
+                            action_on_success:
+                                desc: Runs on the player only if the shape actually changed. WoodWalkers refuses entity types on its blacklist, and an apoli:prevent_shape_change power can refuse too.
+                                link: entity_action
                         string-fulkor_lib:target_memosprite:
                             memosprite:
                                 desc: "Only that memosprite. Left out = all of the memomaster's."
@@ -3351,6 +3726,10 @@ links:
                                     max: 1
                                   - title: expression
                                     link: expression
+                            keep_speed:
+                                desc: "Keep the target's current speed and only change its direction. Default false."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:aggro_at:
                             duration:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/aggro_at/
@@ -3508,6 +3887,18 @@ links:
                             destructible:
                                 desc: If specified, only the blocks that fulfill this condition will be destroyed by the summoned explosion.
                                 link: block_condition
+                            damage_targets:
+                                desc: "false = the explosion hurts no other entities. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            damage_self:
+                                desc: "false = the actor is not hurt by its own explosion. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            bientity_condition:
+                                desc: "Checked for the entities caught in the explosion."
+                                link: bientity_condition
+                                unspec: true
                         string-origins:grab:
                             duration:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/grab
@@ -3538,7 +3929,31 @@ links:
                                 desc: |
                                     The target only moves up/down with the actor’s camera: the horizontal direction is frozen to where the actor faced when the grab started, and only pitch moves it.
                                 type: boolean
-                        string-origins:mount: {}
+                        string-origins:mount:
+                            x:
+                                desc: "Seat offset. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Seat offset. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            z:
+                                desc: "Seat offset. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            space:
+                                desc: "How the offset is turned. Default world."
+                                link: space
+                                unspec: true
+                            rotation:
+                                desc: "Which rotation of the vehicle the rider follows. Default head."
+                                enum: [head, body]
+                                unspec: true
+                            force:
+                                desc: "Mount even when normally not allowed. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:punch:
                             stack:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/punch/
@@ -3551,6 +3966,18 @@ links:
                                 desc: Whether the actor visibly swings its main arm.
                                 type: boolean
                                 default: true
+                            hand:
+                                desc: "Which hand's item the punch uses. Default main_hand."
+                                enum: [main_hand, off_hand]
+                                unspec: true
+                            ignore_cooldown:
+                                desc: "Hit at full strength even if the attack cooldown isn't ready. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            reset_cooldown:
+                                desc: "Reset the attack cooldown afterwards, like a real swing. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:raycast:
                             aim_at_target:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/raycast
@@ -3951,6 +4378,14 @@ links:
                             target_action:
                                 desc: Action run on the target after the transfer.
                                 link: entity_action
+                            powers:
+                                desc: "Only transfer these powers. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                            tags:
+                                desc: "Only transfer powers with one of these power tags. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
                         string-origins:transfer_effects:
                             mode:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/transfer_effects/
@@ -4241,6 +4676,10 @@ links:
                       - origins:set_stat
                       - origins:grant_advancement
                       - origins:revoke_advancement
+                      - $More Apoli types
+                      - origins:end_possession
+                      - origins:store_data
+                      - origins:tick_rate
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
@@ -4268,8 +4707,83 @@ links:
                       - fulkor_lib:dismiss_memosprite
                       - fulkor_lib:cast_memosprite_skill
                       - fulkor_lib:at_memosprite_target
+                      - fulkor_lib:modify_energy
 
                     more:
+                        string-fulkor_lib:modify_energy:
+                            amount:
+                                desc: "Read on the one acting. With add, negative = take energy away."
+                                link: number_or_expression
+                                required: true
+                            operation:
+                                desc: "set is always instant and never scaled. Default add."
+                                enum: [add, set]
+                                unspec: true
+                            mode:
+                                desc: "particles = energy particles that fly to the receiver. Default instant."
+                                enum: [instant, particles]
+                                unspec: true
+                            count:
+                                desc: "Particles only: how many particles share the amount. Default 1."
+                                type: integer
+                                min: 1
+                                max: 20
+                                unspec: true
+                            element:
+                                desc: "Particles only. White restores 100%, the receiver's own element 120%, another element 60%. Default the receiver's element (white if none)."
+                                link: fulkor_energy_element
+                                unspec: true
+                            scale_with_energy_recharge:
+                                desc: "Gains x (1 + the receiver's Energy Recharge stat). Default true."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:end_possession: {}
+                        string-origins:store_data:
+                            storage:
+                                desc: "The command storage, e.g. my_pack:scratch."
+                                link: identifier
+                                required: true
+                            path:
+                                desc: "Where in the storage (dots for nesting, e.g. last.target). Default empty."
+                                type: string
+                                unspec: true
+                            nbt:
+                                desc: "Also store the entity's full NBT. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            merge:
+                                desc: "Merge into what's there instead of replacing it. Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:tick_rate:
+                            scope:
+                                desc: "What runs at the changed speed. Default entity."
+                                enum: [entity, chunk, dimension, server]
+                                unspec: true
+                            rate:
+                                desc: "Ticks per second (normal = 20)."
+                                link: number_or_expression
+                                unspec: true
+                            frozen:
+                                desc: "Freeze (true) or unfreeze."
+                                enum: [true, false]
+                                unspec: true
+                            step:
+                                desc: "While frozen: advance this many ticks."
+                                link: number_or_expression
+                                unspec: true
+                            sprint:
+                                desc: "Run this many ticks as fast as possible."
+                                link: number_or_expression
+                                unspec: true
+                            reset:
+                                desc: "Back to normal for that scope. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            duration:
+                                desc: "How long the change lasts in ticks; 0 = until reset. Default 0."
+                                type: integer
+                                unspec: true
                         string-fulkor_lib:summon_memosprite:
                             memosprite:
                                 desc: "Which memosprite (a memosprite file id)."
@@ -4838,6 +5352,10 @@ links:
                             iterate:
                                 desc: Which side of the set to walk — members for the set you own, owners for every set that has you in it.
                                 link: set_iteration
+                            include_offline:
+                                desc: "Also run for members of the set who are offline (from their saved data). Default false."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:action_on_set:
                             set:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/action_on_entity_set/
@@ -4952,6 +5470,10 @@ links:
                                     ext: true
                             selection:
                                 link: meta_advancement_selection
+                            revoke:
+                                desc: "Both names are the same action; this flag decides. Normally left out."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:revoke_advancement:
                             advancement:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/revoke_advancement
@@ -4970,6 +5492,10 @@ links:
                                     ext: true
                             selection:
                                 link: meta_advancement_selection
+                            revoke:
+                                desc: "Both names are the same action; this flag decides. Normally left out."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:apply_effect:
                             effect:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/apply_effect
@@ -5000,6 +5526,14 @@ links:
                             after_action:
                                 desc: Run once on the ’actor’ after the sweep, with count bound to how many entities matched.
                                 link: entity_action
+                            offset:
+                                desc: "Moves the area's center away from the actor's feet (a single number is the same on x, y and z). The center is rounded to the block the offset lands in."
+                                link: vector_or_number
+                                unspec: true
+                            space:
+                                desc: "How offset is turned: world, local (from where the actor looks), local_horizontal, or velocity*. Default world."
+                                link: space
+                                unspec: true
                         string-origins:attach_rope:
                             from:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/attach_rope
@@ -5474,6 +6008,14 @@ links:
                             destructible:
                                 desc: If specified, only the blocks that fulfill this condition will be destroyed by the summoned explosion.
                                 link: block_condition
+                            damage_targets:
+                                desc: "false = the explosion hurts no entities (blocks and knockback still happen). Default true."
+                                enum: [true, false]
+                                unspec: true
+                            bientity_condition:
+                                desc: "Checked for the entities caught in the explosion."
+                                link: bientity_condition
+                                unspec: true
                         string-origins:extinguish: {}
                         string-origins:feed:
                             food:
@@ -5990,6 +6532,10 @@ links:
                             fail_action:
                                 desc: If specified, this entity action will be executed on the entity upon failing to be teleported on a random location.
                                 link: entity_action
+                            success_action:
+                                desc: "Runs on the entity after a teleport that worked."
+                                link: entity_action
+                                unspec: true
                         string-origins:raycast:
                             distance:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/raycast
@@ -6099,6 +6645,14 @@ links:
                                     For a chained ray only — how the child ray is aimed: forward (continue in the same direction), reflect (bounce off the hit block’s surface), or custom (use the child’s own direction/space).
                                 enum: ['forward','reflect','custom']
                                 unspec: true
+                            aim_at_target:
+                                desc: "When cast at a target entity and no direction is set, the ray goes straight at the target's center. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            stop_at_target:
+                                desc: "With aim_at_target: the ray stops at the target instead of continuing past it. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:relative_action:
                             target:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/relative_action
@@ -6130,6 +6684,10 @@ links:
                             recursive:
                                 desc: If set to true, the specified action(s) will be executed on all the passenger entities.
                                 type: boolean
+                            target:
+                                desc: "Which related entity the action works with. Normally left out: each type already picks the right one."
+                                enum: [passenger, vehicle]
+                                unspec: true
                         string-origins:riding_action:
                             action:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/riding_action
@@ -6144,6 +6702,10 @@ links:
                             recursive:
                                 desc: If set to true, the specified action(s) will be executed on all entities that are being ridden.
                                 type: boolean
+                            target:
+                                desc: "Which related entity the action works with. Normally left out: each type already picks the right one."
+                                enum: [passenger, vehicle]
+                                unspec: true
                         string-origins:release_grab: {}
                         string-origins:remove_disguise: {}
                         string-origins:remove_power:
@@ -6199,6 +6761,10 @@ links:
                                 desc: Also shorten the rope by this amount each time the action runs (a scripted reel-in).
                                 type: number
                                 default: 0
+                            sublevel_force:
+                                desc: "A second pull strength Apoli passes along with speed. Default 1.0."
+                                type: number
+                                unspec: true
                         string-origins:scale:
                             scale_types:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/scale/
@@ -6524,6 +7090,10 @@ links:
                             source:
                                 desc: The tag(s) the suppression is filed under. Unsuppressing must name the same source.
                                 link: identifier_single_or_array
+                            tags:
+                                desc: "Also (un)suppress every power that has one of these power tags."
+                                link: apoli_string_or_list
+                                unspec: true
                         string-origins:swing_hand:
                             hand:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/swing_hand
@@ -6858,6 +7428,10 @@ links:
                             source:
                                 desc: The source(s) to lift. Must match what suppressed the power.
                                 link: identifier_single_or_array
+                            tags:
+                                desc: "Also (un)suppress every power that has one of these power tags."
+                                link: apoli_string_or_list
+                                unspec: true
                         string-origins:modify_accessory:
                             item_condition:
                                 href: https://0vergrown.github.io/Handbook/docs/compat/accessories/modify_accessory/
@@ -6951,7 +7525,33 @@ links:
                       - $DEPRECATED
                       - origins:chance
                       - origins:holder
+                      - $More Apoli types
+                      - origins:cooldown
+                      - origins:store_data
+                      - $Fulkor Lib
                     more:
+                        string-origins:cooldown:
+                            ticks:
+                                desc: "Cooldown length."
+                                link: number_or_expression
+                                required: true
+                        string-origins:store_data:
+                            storage:
+                                desc: "The command storage, e.g. my_pack:scratch."
+                                link: identifier
+                                required: true
+                            path:
+                                desc: "Where in the storage (dots for nesting, e.g. last.target). Default empty."
+                                type: string
+                                unspec: true
+                            nbt:
+                                desc: "Also store the item's full NBT. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            merge:
+                                desc: "Merge into what's there instead of replacing it. Default false."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:and:
                             actions:
@@ -7083,6 +7683,10 @@ links:
                                 desc: The entity action to execute on the holder of the item stack.
                                 aliases: [entity_action]
                                 link: entity_action
+                            entity_action:
+                                desc: "Runs on the entity holding the item."
+                                link: entity_action
+                                unspec: true
                         string-origins:holder:
                             action:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/item-actions/holder_action
@@ -7161,7 +7765,143 @@ links:
                       - origins:script
                       - origins:set_block
                       - origins:spawn_entity
+                      - $More Apoli types
+                      - origins:glow
+                      - origins:spawn_particles
+                      - origins:store_data
+                      - origins:tick_rate
+                      - $Fulkor Lib
                     more:
+                        string-origins:glow:
+                            red:
+                                desc: "0 to 1. Default 1."
+                                type: number
+                                min: 0
+                                max: 1
+                                unspec: true
+                            green:
+                                desc: "0 to 1. Default 1."
+                                type: number
+                                min: 0
+                                max: 1
+                                unspec: true
+                            blue:
+                                desc: "0 to 1. Default 1."
+                                type: number
+                                min: 0
+                                max: 1
+                                unspec: true
+                            respect_bounding:
+                                desc: "Follow the block's real shape (slabs, stairs) instead of a full cube. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            mode:
+                                desc: "Look. Default outline."
+                                enum: [outline, glow]
+                                unspec: true
+                            entity_condition:
+                                desc: "Only players passing it see the glow."
+                                link: entity_condition
+                                unspec: true
+                            duration:
+                                desc: "Ticks; 0 or less = until replaced. Default 20."
+                                type: integer
+                                unspec: true
+                        string-origins:spawn_particles:
+                            particle:
+                                desc: "The particle (same format as the entity spawn_particles)."
+                                link: particle_effect
+                                required: true
+                            count:
+                                desc: "How many. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            speed:
+                                desc: "Particle speed."
+                                type: number
+                                unspec: true
+                            force:
+                                desc: "Show even for players with reduced particles / far away. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            spread:
+                                desc: "Random spread around the point."
+                                link: vector_or_number
+                                unspec: true
+                            offset_x:
+                                desc: "Move the spawn point. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            offset_y:
+                                desc: "Move the spawn point. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            offset_z:
+                                desc: "Move the spawn point. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            velocity_x:
+                                desc: "Starting motion. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            velocity_y:
+                                desc: "Starting motion. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            velocity_z:
+                                desc: "Starting motion. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which point of the block it starts from. Default hit."
+                                enum: [hit, center, corner]
+                                unspec: true
+                        string-origins:store_data:
+                            storage:
+                                desc: "The command storage, e.g. my_pack:scratch."
+                                link: identifier
+                                required: true
+                            path:
+                                desc: "Where in the storage (dots for nesting, e.g. last.target). Default empty."
+                                type: string
+                                unspec: true
+                            nbt:
+                                desc: "Also store the block entity's full NBT. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            merge:
+                                desc: "Merge into what's there instead of replacing it. Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:tick_rate:
+                            scope:
+                                desc: "What runs at the changed speed. Default chunk."
+                                enum: [entity, chunk, dimension, server]
+                                unspec: true
+                            rate:
+                                desc: "Ticks per second (normal = 20)."
+                                link: number_or_expression
+                                unspec: true
+                            frozen:
+                                desc: "Freeze (true) or unfreeze."
+                                enum: [true, false]
+                                unspec: true
+                            step:
+                                desc: "While frozen: advance this many ticks."
+                                link: number_or_expression
+                                unspec: true
+                            sprint:
+                                desc: "Run this many ticks as fast as possible."
+                                link: number_or_expression
+                                unspec: true
+                            reset:
+                                desc: "Back to normal for that scope. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            duration:
+                                desc: "How long the change lasts in ticks; 0 = until reset. Default 0."
+                                type: integer
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:and:
                             actions:
@@ -7382,6 +8122,10 @@ links:
                             destructible:
                                 desc: If specified, only the blocks that fulfill this condition will be destroyed by the summoned explosion.
                                 link: block_condition
+                            damage_targets:
+                                desc: "false = hurts no entities. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:ghost_block:
                             block:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/block-actions/ghost_block
@@ -7450,6 +8194,10 @@ links:
                             entity_action:
                                 desc: If specified, this entity action will be executed on the spawned entity.
                                 link: entity_action
+                            offset:
+                                desc: "Where to spawn, relative to the block."
+                                link: vector
+                                unspec: true
           - title: custom
             link: custom_action
     badge:
@@ -7691,6 +8439,14 @@ links:
           - origins:self_action_when_hit
           - origins:target_action_on_hit
           - origins:toggle_night_vision
+          - $More Apoli types
+          - origins:action_on_advancement
+          - origins:block_glow
+          - origins:modify_bounciness
+          - origins:modify_resource_change
+          - origins:modify_use_slowdown
+          - origins:sprinting
+          - origins:modify_block_bounciness
           - $Fulkor Lib
           - fulkor_lib:genshin_info
           - fulkor_lib:action_when_healed
@@ -7766,6 +8522,153 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-origins:action_on_advancement:
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                            required: true
+                        advancement:
+                            desc: "Only this advancement. Default any."
+                            link: identifier
+                            unspec: true
+                        category_root:
+                            desc: "Only advancements in the tab with this root (e.g. minecraft:nether/root). Default any."
+                            link: identifier
+                            unspec: true
+                    string-origins:block_glow:
+                        block_condition:
+                            desc: "Which blocks glow."
+                            link: block_condition
+                            required: true
+                        distance:
+                            desc: "How far. Default 16."
+                            type: number
+                            min: 1
+                            max: 64
+                            unspec: true
+                        red:
+                            desc: "0 to 1. Default 1."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        green:
+                            desc: "0 to 1. Default 1."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        blue:
+                            desc: "0 to 1. Default 1."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        respect_bounding:
+                            desc: "Follow the block's real shape. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        mode:
+                            desc: "Look. Default outline."
+                            enum: [outline, glow]
+                            unspec: true
+                    string-origins:modify_bounciness:
+                        modifier:
+                            desc: "Change the bounce speed (it starts at the landing speed)."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Change the bounce speed (it starts at the landing speed)."
+                            link: attribute_modifier_array
+                            unspec: true
+                        block_condition:
+                            desc: "Only on these blocks. Default any block."
+                            link: block_condition
+                            unspec: true
+                        block_action:
+                            desc: "Runs on the block when bouncing."
+                            link: block_action
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder when bouncing."
+                            link: entity_action
+                            unspec: true
+                        damage:
+                            desc: "false = no fall damage when bouncing. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        preventable:
+                            desc: "Sneaking stops the bounce (like slime blocks). Default true."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:modify_resource_change:
+                        modifier:
+                            desc: "Applied to each change."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to each change."
+                            link: attribute_modifier_array
+                            unspec: true
+                        modify:
+                            desc: "Which direction of change. Default both."
+                            enum: [gain, drain, both]
+                            unspec: true
+                        resources:
+                            desc: "Affect resource powers. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        cooldowns:
+                            desc: "Affect cooldowns. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        resource:
+                            desc: "Only this resource / cooldown. Default all."
+                            link: meta_power_id
+                            unspec: true
+                    string-origins:modify_use_slowdown:
+                        modifier:
+                            desc: "Applied to the slowdown factor (vanilla 0.2 = 20% speed); the result is kept between 0 and 1."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the slowdown factor (vanilla 0.2 = 20% speed); the result is kept between 0 and 1."
+                            link: attribute_modifier_array
+                            unspec: true
+                        item_condition:
+                            desc: "Only while using these items. Default any item."
+                            link: item_condition
+                            unspec: true
+                    string-origins:sprinting: {}
+                    string-origins:modify_block_bounciness:
+                        modifier:
+                            desc: "Change the bounce speed (it starts at the landing speed)."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Change the bounce speed (it starts at the landing speed)."
+                            link: attribute_modifier_array
+                            unspec: true
+                        block_condition:
+                            desc: "Only on these blocks. Default any block."
+                            link: block_condition
+                            unspec: true
+                        block_action:
+                            desc: "Runs on the block when bouncing."
+                            link: block_action
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder when bouncing."
+                            link: entity_action
+                            unspec: true
+                        damage:
+                            desc: "false = no fall damage when bouncing. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        preventable:
+                            desc: "Sneaking stops the bounce (like slime blocks). Default true."
+                            enum: [true, false]
+                            unspec: true
                     string-fulkor_lib:action_on_nearby_ability:
                         ability:
                             desc: "skill and burst = players' own, memosprite_skill = a memosprite using any slot, both = skill + burst (not memosprite slots). Default both."
@@ -8314,6 +9217,48 @@ links:
                             desc: When true, the cooldown’s remaining ticks survive server restart (so a player who used their ult and logged off doesn’t get to reuse it on login). When false, the cooldown resets to ready (value 0) whenever the entity rejoins the world.
                             type: boolean
                             default: true
+                        start_value:
+                            desc: "Ticks left when the power is first given (0 = ready right away). Default 0."
+                            link: number_or_expression
+                            unspec: true
+                        on_change:
+                            desc: Actions to run when the value changes, each with an optional test on the new value — see Reacting to changes.
+                            href: https://0vergrown.github.io/Handbook/docs/datapack/powers/resource/#reacting-to-changes
+                            type: list
+                            vals:
+                                type: object
+                                props:
+                                    entity_action:
+                                        desc: What to run. An entry without one never runs.
+                                        link: entity_action
+                                    comparison:
+                                        desc: How the new value is compared.
+                                        link: comparison
+                                    value:
+                                        desc: The number the new value is compared with.
+                                        unspec: true
+                                        or:
+                                          - type: number
+                                            aliases: [integer]
+                                          - title: expression
+                                            link: expression
+                                    values:
+                                        desc: More numbers to compare with. The entry matches if the comparison holds for value or for any of these.
+                                        type: list
+                                        vals:
+                                            or:
+                                              - type: number
+                                                aliases: [integer]
+                                              - title: expression
+                                                link: expression
+                        min_action:
+                            desc: "Runs when the cooldown finishes (reaches 0)."
+                            link: entity_action
+                            unspec: true
+                        max_action:
+                            desc: "Runs when the value is set to the full length (e.g. by modify_resource); not on a normal use."
+                            link: entity_action
+                            unspec: true
                     string-origins:creative_flight: {}
                     string-origins:custom_model_render:
                         mode:
@@ -8411,6 +9356,22 @@ links:
                         show_first_person:
                             desc: Also draw on the holder’s own arm in first person. In texture mode that is the overlay texture; in geometry mode it is the model’s right_arm / left_arm bones (and everything nested under them), posed onto the vanilla first-person arm.
                             type: boolean
+                        bind_body_parts:
+                            desc: "The model follows the body parts' movement. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        offset:
+                            desc: "Moves the model."
+                            link: vector
+                            unspec: true
+                        scroll_speed:
+                            desc: "Texture scrolling speed. Default 0."
+                            type: number
+                            unspec: true
+                        visible_while_invisible:
+                            desc: "Still drawn while the entity is invisible."
+                            enum: [true, false]
+                            unspec: true
                     string-origins:damage_over_time:
                         interval:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/damage_over_time/
@@ -8586,21 +9547,36 @@ links:
                                           - title: Item Stack
                                             link: item_stack
                                           - title: Loot Table
-                                            link: loot_table
+                                            type: object
+                                            props:
+                                                loot_table:
+                                                    desc: "The id of an existing loot table; one item from it is used for this side of the trade."
+                                                    link: meta_loot_table
+                                                    required: true
                                     buy_b:
                                         desc: A second item the merchant wants as well.
                                         or:
                                           - title: Item Stack
                                             link: item_stack
                                           - title: Loot Table
-                                            link: loot_table
+                                            type: object
+                                            props:
+                                                loot_table:
+                                                    desc: "The id of an existing loot table; one item from it is used for this side of the trade."
+                                                    link: meta_loot_table
+                                                    required: true
                                     sell:
                                         desc: What the merchant gives.
                                         or:
                                           - title: Item Stack
                                             link: item_stack
                                           - title: Loot Table
-                                            link: loot_table
+                                            type: object
+                                            props:
+                                                loot_table:
+                                                    desc: "The id of an existing loot table; one item from it is used for this side of the trade."
+                                                    link: meta_loot_table
+                                                    required: true
                                     max_uses:
                                         desc: How many times the trade can be used before it sells out.
                                         type: integer
@@ -8893,6 +9869,10 @@ links:
                         hud_render:
                             desc: Determines how the cooldown of this power is visualized on the HUD.
                             link: hud_render
+                        range:
+                            desc: "How far away events are heard, in blocks. Default 16."
+                            type: integer
+                            unspec: true
                     string-origins:grounded: {}
                     string-origins:ignore_fluid:
                         fluid_condition:
@@ -9490,6 +10470,10 @@ links:
                             desc: Opacity of the ghosts (0.0 – 1.0). They are drawn translucent so the live arm reads clearly through them.
                             link: number_percent
                             default: 0.35
+                        ghost_perspectives:
+                            desc: "Camera modes where the extra arm shows as a ghost. Default both."
+                            link: apoli_perspective_or_list
+                            unspec: true
                     string-origins:simple: {}
                     string-origins:solid_hitbox:
                         bientity_condition:
@@ -9750,6 +10734,14 @@ links:
                             desc: Determines whether the power remains active even if the specified condition (if any) is no longer met. If set to true, the power will stay in its current state regardless of the condition. If set to false, the power will deactivate when the condition is not fulfilled.
                             type: boolean
                             default: true
+                        turn_on_condition:
+                            desc: "The key can only turn the toggle ON while this is true. It never switches the toggle by itself."
+                            link: entity_condition
+                            unspec: true
+                        turn_off_condition:
+                            desc: "The key can only turn it OFF while this is true."
+                            link: entity_condition
+                            unspec: true
                     string-origins:tooltip:
                         item_condition:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/tooltip/
@@ -10097,6 +11089,10 @@ links:
                         item_action:
                             desc: If specified, this item action will be executed on the item that was picked up.
                             link: item_action
+                        priority:
+                            desc: "Order among several of these powers. Default 0."
+                            type: integer
+                            unspec: true
                     string-origins:action_on_item_use:
                         item_condition:
                             desc: If specified, the actions will only execute if this condition is fulfilled by the item before use.
@@ -10226,6 +11222,18 @@ links:
                         hud_render:
                             desc: How the cooldown is shown on the HUD.
                             link: hud_render
+                        entity_action:
+                            desc: "Runs on the side chosen by entity_action_target."
+                            link: entity_action
+                            unspec: true
+                        attacker_action:
+                            desc: "Runs on the killer."
+                            link: entity_action
+                            unspec: true
+                        entity_action_target:
+                            desc: "Where entity_action runs: target = the one killed; self and attacker = the killer (the holder). Default self."
+                            link: entity_action_target
+                            unspec: true
                     string-origins:self_action_on_kill:
                         bientity_condition:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/action_on_kill/
@@ -10482,6 +11490,10 @@ links:
                         entity_action:
                             desc: If specified, this action will be executed on the player when they wake up.
                             link: entity_action
+                        require_full_sleep:
+                            desc: "false = also fires when waking up early. Default true."
+                            enum: [true, false]
+                            unspec: true
                     string-origins:action_over_time:
                         interval:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/action_over_time/
@@ -11162,6 +12174,10 @@ links:
                         modifiers:
                             desc: Several modifiers applied to the base hearing distance.
                             link: attribute_modifier_array
+                        bientity_condition:
+                            desc: "Only for these listener / source pairs."
+                            link: bientity_condition
+                            unspec: true
                     string-origins:modify_jump:
                         entity_action:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/modify_jump/
@@ -11424,6 +12440,10 @@ links:
                             desc: true adds the entity to the tag; false removes it, even if its entity type is genuinely in the tag.
                             type: boolean
                             default: true
+                        group:
+                            desc: "Old-style entity group, used instead of tag (default = remove from all four)."
+                            enum: [undead, arthropod, illager, aquatic, default]
+                            unspec: true
                     string-origins:modify_velocity:
                         axes:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/modify_velocity/
@@ -12728,6 +13748,28 @@ links:
             type: list
             vals:
               link: fulkor_nearby_who
+    apoli_string_or_list:
+        unspec: true
+        or:
+          - title: single
+            type: string
+          - title: multiple
+            type: list
+            vals:
+              type: string
+    apoli_perspective:
+        enum: [first_person, third_person]
+    apoli_perspective_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_perspective
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_perspective
+    fulkor_energy_element:
+        enum: [white, pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
@@ -12741,6 +13783,7 @@ links:
     genshin_category:
         enum: [none, normal_attack, charged_attack, skill, burst]
     genshin_stat:
+        desc: "Energy Recharge also scales the energy gained through modify_energy: x(1 + value). Each action can turn this off."
         enum:
           - atk
           - def
