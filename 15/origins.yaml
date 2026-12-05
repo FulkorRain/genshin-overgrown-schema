@@ -58,6 +58,9 @@ props:
     unchoosable:
         desc: Exists but can’t be picked (e.g. an admin origin).
         type: boolean
+    hidden:
+        desc: Hides this origin from the origin selection screen.
+        type: boolean
     order:
         desc: Sort position in the screen.
         type: integer

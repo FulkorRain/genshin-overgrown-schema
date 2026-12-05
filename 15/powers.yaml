@@ -53,6 +53,9 @@ links:
                       - origins:possessing
                       - origins:projectile_owner
                       - origins:raycast
+                      - origins:gamerule
+                      - $Exposure (mod)
+                      - origins:pictured
                       - $Fulkor Lib
                       - fulkor_lib:affected_aura
                       - fulkor_lib:same_party
@@ -60,6 +63,24 @@ links:
                       - fulkor_lib:ally_memosprite
                       - fulkor_lib:memosprite_target
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
+                        string-origins:pictured:
+                            slot:
+                                desc: "Default weapon.mainhand."
+                                link: item_slot
+                                unspec: true
                         string-origins:grabbed: {}
                         string-origins:possessing: {}
                         string-origins:projectile_owner: {}
@@ -516,6 +537,25 @@ links:
                       - origins:stored_power
                       - origins:tick_rate
                       - origins:in_set
+                      - origins:fps
+                      - origins:ram
+                      - origins:real_time
+                      - origins:velocity
+                      - origins:fire_type
+                      - origins:gui_open
+                      - origins:gui_slot
+                      - origins:slider
+                      - origins:text_box
+                      - origins:station_state
+                      - origins:gamerule
+                      - origins:item_in_gui
+                      - $Spell Engine (mod)
+                      - origins:casting_spell
+                      - origins:spell_on_cooldown
+                      - origins:has_spell
+                      - $Point Blank (mod)
+                      - origins:aiming
+                      - origins:reloading_gun
                       - $Fulkor Lib
                       - fulkor_lib:genshin_info
                       - fulkor_lib:affected_aura
@@ -535,6 +575,240 @@ links:
                       - fulkor_lib:energy
 
                     more:
+                        string-origins:fps:
+                            comparison:
+                                desc: ""
+                                link: comparison
+                                required: true
+                            compare_to:
+                                desc: "Client side only: always false on the server."
+                                type: number
+                                required: true
+                        string-origins:ram:
+                            ram_type:
+                                desc: "Used memory or the maximum the process may use."
+                                enum: [used, max]
+                                required: true
+                            comparison:
+                                desc: ""
+                                link: comparison
+                                required: true
+                            compare_to:
+                                desc: "In MB."
+                                type: number
+                                required: true
+                        string-origins:real_time:
+                            time:
+                                desc: "Which part of the current time."
+                                enum: [millisecond, second, minute, hour, day, month, year]
+                                required: true
+                            comparison:
+                                desc: ""
+                                link: comparison
+                                required: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                required: true
+                            timezone:
+                                desc: "A time zone id (\"Europe/Paris\", \"UTC\", \"+02:00\"). Default the machine's zone."
+                                type: string
+                                unspec: true
+                        string-origins:velocity:
+                            x:
+                                desc: "Per-axis mode: each given axis is compared to its own value."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Per-axis mode."
+                                link: number_or_expression
+                                unspec: true
+                            z:
+                                desc: "Per-axis mode."
+                                link: number_or_expression
+                                unspec: true
+                            axes:
+                                desc: "When no x / y / z: the sum of these axes is compared. Default the total speed."
+                                link: apoli_axis_or_list
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:fire_type:
+                            fire_type:
+                                desc: "Only meaningful with the Prometheus mod; combine with on_fire."
+                                link: identifier_single_or_array
+                                required: true
+                        string-origins:gui_open:
+                            gui:
+                                desc: "Only this GUI. Default any."
+                                link: meta_power_id
+                                unspec: true
+                        string-origins:gui_slot:
+                            slot:
+                                desc: "Slot id."
+                                type: string
+                                required: true
+                            item_condition:
+                                desc: "Only count matching items."
+                                link: item_condition
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Item count. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:slider:
+                            gui:
+                                desc: "The gui power."
+                                link: meta_power_id
+                                required: true
+                            slider:
+                                desc: "The slider element's id."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: ""
+                                link: comparison
+                                required: true
+                            compare_to:
+                                desc: ""
+                                link: number_or_expression
+                                required: true
+                        string-origins:text_box:
+                            gui:
+                                desc: "The gui power."
+                                link: meta_power_id
+                                required: true
+                            text_box:
+                                desc: "The text box element's id."
+                                type: string
+                                required: true
+                            text:
+                                desc: "Passes if the typed text equals one of these."
+                                link: apoli_string_or_list
+                                unspec: true
+                            pattern:
+                                desc: "Java regular expression; the whole text must match."
+                                type: string
+                                unspec: true
+                            comparison:
+                                desc: "Compares the text read as a number."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:station_state:
+                            power:
+                                desc: "The furnace / brewing_stand power."
+                                link: meta_power_id
+                                required: true
+                            state:
+                                desc: "Default lit."
+                                enum: [lit, working, has_input, has_fuel, has_output]
+                                unspec: true
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
+                        string-origins:item_in_gui:
+                            inventory_types:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/inventory
+                                desc: Determines whether to check for items in the entity’s inventory, inventories of powers present in the entity, or both.
+                                type: list
+                                vals:
+                                    link: inventory_type
+                            process_mode:
+                                link: process_mode
+                            item_condition:
+                                desc: If specified, only account for items from the specified inventory/inventories that fulfill this condition.
+                                link: item_condition
+                            slots:
+                                desc: If specified, only items from these specified item slots are evaluated.
+                                link: item_slot
+                            slot:
+                                desc: If specified, only the item from this specified item slot is evaluated.
+                                link: item_slot
+                            power:
+                                desc: If specified and if inventory_types includes "power", the items in the inventory of only this power specifically will be evaluated.
+                                link: meta_power_id
+                                unspec: true
+                            comparison:
+                                desc: Determines how the amount of items/stacks that were evaluated are compared to the specified value.
+                                link: comparison
+                                default: 2
+                            compare_to:
+                                desc: The value at which the amount of items/stacks that were evaluated are compared to.
+                                type: integer
+                                default: 0
+                            gui:
+                                desc: "The gui power; same as power with inventory_types \"power\"."
+                                link: meta_power_id
+                                unspec: true
+                        string-origins:casting_spell:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:spell_on_cooldown:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:has_spell:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:aiming:
+                            gun:
+                                desc: "Only these guns. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                            gun_type:
+                                desc: "Only guns of these Point Blank gun types. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                        string-origins:reloading_gun:
+                            gun:
+                                desc: "Only these guns. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                            gun_type:
+                                desc: "Only guns of these Point Blank gun types. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
                         string-fulkor_lib:energy:
                             compare_to:
                                 desc: "The value to compare with."
@@ -1954,7 +2228,113 @@ links:
                       - origins:block
                       - origins:holder
                       - origins:trinket
+                      - $More Apoli types
+                      - origins:gamerule
+                      - $Spell Engine (mod)
+                      - origins:has_spell
+                      - $Point Blank (mod)
+                      - origins:gun
+                      - origins:gun_ammo
+                      - $Exposure (mod)
+                      - origins:picture
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
+                        string-origins:has_spell:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:gun:
+                            gun:
+                                desc: "Only these guns. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                            gun_type:
+                                desc: "Only guns of these Point Blank gun types. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            fire_mode:
+                                desc: "Default any."
+                                link: apoli_fire_mode_or_list
+                                unspec: true
+                            comparison:
+                                desc: "Compares the loaded rounds."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Default 0."
+                                type: integer
+                                unspec: true
+                            attachment:
+                                desc: "All of these must be attached."
+                                link: identifier_single_or_array
+                                unspec: true
+                            attachment_type:
+                                desc: "An attachment of each of these types."
+                                link: apoli_string_or_list
+                                unspec: true
+                        string-origins:gun_ammo:
+                            ammo:
+                                desc: "Only these ammo items."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:picture:
+                            film:
+                                desc: ""
+                                enum: [color, black_and_white]
+                                unspec: true
+                            selfie:
+                                desc: ""
+                                enum: [true, false]
+                                unspec: true
+                            taken_by_holder:
+                                desc: ""
+                                enum: [true, false]
+                                unspec: true
+                            dimension:
+                                desc: ""
+                                link: dimension
+                                unspec: true
+                            biome:
+                                desc: ""
+                                link: identifier
+                                unspec: true
+                            structure:
+                                desc: ""
+                                link: identifier
+                                unspec: true
+                            entity_type:
+                                desc: ""
+                                link: identifier_single_or_array
+                                unspec: true
+                            has_center:
+                                desc: ""
+                                enum: [true, false]
+                                unspec: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Number of entities in it. Default 1."
+                                link: number_or_expression
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:all_of:
                             conditions:
@@ -2215,8 +2595,21 @@ links:
                       - origins:chance
                       - $More Apoli types
                       - origins:tick_rate
-                      - $Fulkor Lib
+                      - origins:gamerule
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
                         string-origins:tick_rate:
                             scope:
                                 desc: "Which speed is read. Default chunk."
@@ -2506,7 +2899,22 @@ links:
                       - origins:and
                       - origins:or
                       - origins:chance
+                      - $More Apoli types
+                      - origins:gamerule
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:all_of:
                             conditions:
@@ -2613,7 +3021,22 @@ links:
                       - origins:and
                       - origins:or
                       - origins:chance
+                      - $More Apoli types
+                      - origins:gamerule
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:all_of:
                             conditions:
@@ -2747,8 +3170,47 @@ links:
                       - origins:unblockable
                       - $More Apoli types
                       - origins:source
-                      - $Fulkor Lib
+                      - origins:gamerule
+                      - $Spell Engine (mod)
+                      - origins:spell
+                      - $Point Blank (mod)
+                      - origins:gun
                     more:
+                        string-origins:gamerule:
+                            gamerule:
+                                desc: "A vanilla rule name (keepInventory) or a datapack gamerule id (my_pack:hard_mode)."
+                                type: string
+                                required: true
+                            comparison:
+                                desc: "Give both comparison and compare_to, or neither."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: ""
+                                type: number
+                                unspec: true
+                        string-origins:spell:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:gun:
+                            gun:
+                                desc: "Only these guns. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                            gun_type:
+                                desc: "Only guns of these Point Blank gun types. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            headshot:
+                                desc: "Only headshots (true) / only body shots (false)."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:source:
                             power:
                                 desc: "Only damage from this power. Default any."
@@ -3092,6 +3554,8 @@ links:
                       - origins:possession
                       - origins:change_shape
                       - origins:morph
+                      - $Spell Engine (mod)
+                      - origins:cast_spell
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
@@ -3111,6 +3575,15 @@ links:
                       - fulkor_lib:target_memosprite
                       - fulkor_lib:modify_energy
                     more:
+                        string-origins:cast_spell:
+                            spell:
+                                desc: "Must be an active spell."
+                                link: identifier
+                                required: true
+                            use_cost:
+                                desc: "true = normal cost applies for players. Default false."
+                                enum: [true, false]
+                                unspec: true
                         string-fulkor_lib:modify_energy:
                             amount:
                                 desc: "Read on the one acting. With add, negative = take energy away."
@@ -3730,6 +4203,10 @@ links:
                                 desc: "Keep the target's current speed and only change its direction. Default false."
                                 enum: [true, false]
                                 unspec: true
+                            vector:
+                                desc: "The whole velocity as one vector ({x,y,z}, a list, or an expression like vec(0, 1, 0)). Used instead of x / y / z; space and set still apply."
+                                link: vector
+                                unspec: true
                         string-origins:aggro_at:
                             duration:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/aggro_at/
@@ -4269,6 +4746,10 @@ links:
                             fail_action:
                                 desc: Runs when the swap is refused.
                                 link: bientity_action
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If an entity is removed by it, the teleport is skipped."
+                                link: bientity_action
+                                unspec: true
                         string-origins:tame: {}
                         string-origins:target_action:
                             action:
@@ -4326,6 +4807,10 @@ links:
                             fail_action:
                                 desc: Runs when the teleport is refused — by a condition, by an unloaded chunk, or by apoli:prevent_teleport.
                                 link: bientity_action
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If an entity is removed by it, the teleport is skipped."
+                                link: bientity_action
+                                unspec: true
                         string-origins:add_to_entity_set:
                             set:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-actions/add_to_entity_set
@@ -4680,6 +5165,22 @@ links:
                       - origins:end_possession
                       - origins:store_data
                       - origins:tick_rate
+                      - origins:open_station
+                      - origins:close_gui
+                      - origins:gui_slot_action
+                      - origins:modify_gui_slot
+                      - origins:gui_craft
+                      - origins:change_item_in_gui
+                      - origins:open_gui
+                      - $Spell Engine (mod)
+                      - origins:cast_spell
+                      - origins:clear_spell_cooldown
+                      - $Point Blank (mod)
+                      - origins:refill_ammo
+                      - $Exposure (mod)
+                      - origins:take_picture
+                      - origins:picture_action
+                      - origins:teleport_to_picture
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
@@ -4710,6 +5211,431 @@ links:
                       - fulkor_lib:modify_energy
 
                     more:
+                        string-origins:open_station:
+                            station:
+                                desc: "A vanilla station screen to open (works anywhere). Ignored when power is set."
+                                link: apoli_station
+                                unspec: true
+                            power:
+                                desc: "A furnace / brewing_stand / gui power to open instead (power id or the gui's own id)."
+                                link: meta_power_id
+                                unspec: true
+                            title:
+                                desc: "Title of a station screen."
+                                link: text_component
+                                unspec: true
+                        string-origins:close_gui:
+                            gui:
+                                desc: "Only close it if the open GUI is this one. Default any."
+                                link: meta_power_id
+                                unspec: true
+                        string-origins:gui_slot_action:
+                            slot:
+                                desc: "Slot id (a grid's id names all its cells)."
+                                type: string
+                                required: true
+                            item_action:
+                                desc: "Runs on each matching slot's item."
+                                link: item_action
+                                required: true
+                        string-origins:modify_gui_slot:
+                            slot:
+                                desc: "Slot id (a grid's id names all its cells)."
+                                type: string
+                                required: true
+                            operation:
+                                desc: "set = replace with item; add = add item across the slots (only if all fits); consume = remove count items; clear = empty the slots."
+                                enum: [set, add, consume, clear]
+                                required: true
+                            item:
+                                desc: "Needed for set and add; for consume, which item to take."
+                                link: item_stack
+                                unspec: true
+                            count:
+                                desc: "Default the item's count (consume: 1)."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:gui_craft:
+                            input:
+                                desc: "Input slot id(s). For crafting, one slot_grid id is the crafting grid; a list = shapeless inputs."
+                                link: apoli_string_or_list
+                                required: true
+                            output:
+                                desc: "Output slot id. Nothing happens if the result doesn't fit."
+                                type: string
+                                required: true
+                            recipe_type:
+                                desc: "Default crafting."
+                                enum: [crafting, smelting, blasting, smoking, campfire_cooking, stonecutting, smithing]
+                                unspec: true
+                            recipe:
+                                desc: "Only this recipe. Default first matching."
+                                link: identifier
+                                unspec: true
+                        string-origins:change_item_in_gui:
+                            operation:
+                                link: inventory_operation
+                            inventory_type:
+                                desc: Whether to walk the entity’s own inventory or a power’s inventory.
+                                link: inventory_type
+                            item_condition:
+                                desc: If set, this item condition must match the items in the given slots to have the action applied.
+                                link: item_condition
+                            entity_action:
+                                desc: Executed on the entity once, before the slots are walked.
+                                link: entity_action
+                            item_action:
+                                desc: If specified, only items fulfilling this condition are affected.
+                                link: item_action
+                            slot:
+                                desc: Restrict to a single slot.
+                                link: item_slot
+                            slots:
+                                desc: Restrict to these slots. For a power inventory, use the container.N form (raw slot index).
+                                type: list
+                                vals:
+                                    link: item_slot
+                            power:
+                                desc: The apoli:inventory to walk, when inventory_type is "power".
+                                link: meta_local_power_id
+                            process_mode:
+                                desc: How stacks are counted toward limit. Honoured by modify; replace/drop always act once per stack.
+                                link: process_mode
+                            limit:
+                                desc: Max number of stacks (or items, in items mode) to affect. <= 0 means no limit.
+                                type: integer
+                                default: 0
+                            stack:
+                                desc: Replace only — the replacement item.
+                                link: item_stack
+                                gap: before
+                            merge_nbt:
+                                desc: |
+                                    replace only — merge the old item’s data onto the replacement. (1.20.1: NBT tag; 1.21.1: data components.)
+                                type: boolean
+                            throw_randomly:
+                                desc: Drop only — scatter items in random directions (death-drop style).
+                                type: boolean
+                                gap: before
+                            retain_ownership:
+                                desc: Drop only — keep the dropping entity as the item’s thrower.
+                                type: boolean
+                                default: true
+                            amount:
+                                desc: Drop only — split this many off each matching stack instead of dropping the whole stack.
+                                type: integer
+                                unspec: true
+                            gui:
+                                desc: "The gui power; same as power with inventory_type \"power\"."
+                                link: meta_power_id
+                                unspec: true
+                        string-origins:open_gui:
+                            station:
+                                desc: "A vanilla station screen to open (works anywhere). Ignored when power is set."
+                                link: apoli_station
+                                unspec: true
+                            power:
+                                desc: "A furnace / brewing_stand / gui power to open instead (power id or the gui's own id)."
+                                link: meta_power_id
+                                unspec: true
+                            title:
+                                desc: "Title of a station screen."
+                                link: text_component
+                                unspec: true
+                        string-origins:cast_spell:
+                            spell:
+                                desc: "Must be an active spell."
+                                link: identifier
+                                required: true
+                            use_cost:
+                                desc: "true = normal cost applies for players. Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-origins:clear_spell_cooldown:
+                            spell:
+                                desc: "Only these spells (ids or #tags). Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            school:
+                                desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                                link: identifier_single_or_array
+                                unspec: true
+                        string-origins:refill_ammo:
+                            amount:
+                                desc: "Rounds to add. Default full."
+                                type: integer
+                                min: 1
+                                unspec: true
+                        string-origins:take_picture:
+                            entity:
+                                desc: "A target selector: take it from this entity's eyes. Default the holder."
+                                type: string
+                                unspec: true
+                            x:
+                                desc: "A fixed place instead. Default the entity's eyes."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: ""
+                                link: number_or_expression
+                                unspec: true
+                            z:
+                                desc: ""
+                                link: number_or_expression
+                                unspec: true
+                            dimension:
+                                desc: "Default the entity's."
+                                link: dimension
+                                unspec: true
+                            offset:
+                                desc: "Moves the camera, in space."
+                                link: vector
+                                unspec: true
+                            space:
+                                desc: "Default world."
+                                link: space
+                                unspec: true
+                            pitch:
+                                desc: ""
+                                link: number_or_expression
+                                unspec: true
+                            yaw:
+                                desc: ""
+                                link: number_or_expression
+                                unspec: true
+                            facing_entity:
+                                desc: "Turn the camera toward entity. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            selfie:
+                                desc: "Camera in front of the entity, looking back. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            film:
+                                desc: "Default color."
+                                enum: [color, black_and_white]
+                                unspec: true
+                            filter:
+                                desc: "A post shader id."
+                                link: identifier
+                                unspec: true
+                            fov:
+                                desc: "1 to 150. Default 70."
+                                link: number_or_expression
+                                unspec: true
+                            flash:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            size:
+                                desc: "Image size, 1 to 2048. Default the film's."
+                                link: number_or_expression
+                                unspec: true
+                            result:
+                                desc: "What the holder gets. Default photograph."
+                                enum: [photograph, stacked_photographs, film, none]
+                                unspec: true
+                            needs_camera:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            slot:
+                                desc: "Where the result goes."
+                                link: item_slot
+                                unspec: true
+                            instant:
+                                desc: "Give the photograph right away. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            count:
+                                desc: "How many pictures, max 64. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            pictures:
+                                desc: "One picture per entry, each overriding any view / style field. Replaces count."
+                                type: list
+                                vals:
+                                    type: object
+                                    props:
+                                        entity:
+                                            desc: "A target selector: take it from this entity's eyes. Default the holder."
+                                            type: string
+                                            unspec: true
+                                        x:
+                                            desc: "A fixed place instead. Default the entity's eyes."
+                                            link: number_or_expression
+                                            unspec: true
+                                        y:
+                                            desc: ""
+                                            link: number_or_expression
+                                            unspec: true
+                                        z:
+                                            desc: ""
+                                            link: number_or_expression
+                                            unspec: true
+                                        dimension:
+                                            desc: "Default the entity's."
+                                            link: dimension
+                                            unspec: true
+                                        offset:
+                                            desc: "Moves the camera, in space."
+                                            link: vector
+                                            unspec: true
+                                        space:
+                                            desc: "Default world."
+                                            link: space
+                                            unspec: true
+                                        pitch:
+                                            desc: ""
+                                            link: number_or_expression
+                                            unspec: true
+                                        yaw:
+                                            desc: ""
+                                            link: number_or_expression
+                                            unspec: true
+                                        facing_entity:
+                                            desc: "Turn the camera toward entity. Default false."
+                                            enum: [true, false]
+                                            unspec: true
+                                        selfie:
+                                            desc: "Camera in front of the entity, looking back. Default false."
+                                            enum: [true, false]
+                                            unspec: true
+                                        film:
+                                            desc: "Default color."
+                                            enum: [color, black_and_white]
+                                            unspec: true
+                                        filter:
+                                            desc: "A post shader id."
+                                            link: identifier
+                                            unspec: true
+                                        fov:
+                                            desc: "1 to 150. Default 70."
+                                            link: number_or_expression
+                                            unspec: true
+                                        flash:
+                                            desc: "Default false."
+                                            enum: [true, false]
+                                            unspec: true
+                                unspec: true
+                            bientity_action:
+                                desc: "Actor = holder, target = each entity in frame."
+                                link: bientity_action
+                                unspec: true
+                            bientity_condition:
+                                desc: ""
+                                link: bientity_condition
+                                unspec: true
+                            success_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            fail_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                        string-origins:picture_action:
+                            slot:
+                                desc: "Default weapon.mainhand."
+                                link: item_slot
+                                unspec: true
+                            index:
+                                desc: "Which photo of a stack. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            all:
+                                desc: "Every photo of the stack. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            bientity_action:
+                                desc: "Holder to each entity in the picture."
+                                link: bientity_action
+                                unspec: true
+                            bientity_condition:
+                                desc: ""
+                                link: bientity_condition
+                                unspec: true
+                            limit:
+                                desc: "Max entities; 0 = no limit."
+                                link: number_or_expression
+                                unspec: true
+                            block_action:
+                                desc: "At the 'at' block."
+                                link: block_action
+                                unspec: true
+                            block_condition:
+                                desc: ""
+                                link: block_condition
+                                unspec: true
+                            at:
+                                desc: "Default center."
+                                enum: [center, camera, subject]
+                                unspec: true
+                            entity_action:
+                                desc: "On the holder."
+                                link: entity_action
+                                unspec: true
+                            item_action:
+                                desc: "On the photograph."
+                                link: item_action
+                                unspec: true
+                            fail_action:
+                                desc: "No usable picture."
+                                link: entity_action
+                                unspec: true
+                            same_dimension:
+                                desc: "Only if the picture is in the holder's dimension. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            update_image:
+                                desc: "Retake the image afterwards. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            update_delay:
+                                desc: "Ticks. Default 5."
+                                link: number_or_expression
+                                unspec: true
+                        string-origins:teleport_to_picture:
+                            slot:
+                                desc: "Default weapon.mainhand."
+                                link: item_slot
+                                unspec: true
+                            index:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            to:
+                                desc: "Default center."
+                                enum: [center, camera, subject, current_subject]
+                                unspec: true
+                            turn:
+                                desc: "Face the picture's direction. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            safe:
+                                desc: "Find a safe spot. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            max_distance:
+                                desc: ""
+                                link: number_or_expression
+                                unspec: true
+                            before_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            success_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            fail_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            item_action:
+                                desc: "On the photograph."
+                                link: item_action
+                                unspec: true
                         string-fulkor_lib:modify_energy:
                             amount:
                                 desc: "Read on the one acting. With add, negative = take energy away."
@@ -5280,6 +6206,10 @@ links:
                                 type: object
                                 extra:
                                     link: function_arguments
+                            use_expressions:
+                                desc: "true = every string in arguments is read as an expression and evaluated on the entity each run. Default false."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:run_stored_power:
                             storage:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/run_stored_power/
@@ -5416,6 +6346,10 @@ links:
                             set:
                                 desc: With true, the velocity replaces the entity's current velocity instead of adding to it.
                                 type: boolean
+                            vector:
+                                desc: "The whole velocity as one vector ({x,y,z}, a list, or an expression like vec(0, 1, 0)). Used instead of x / y / z; space and set still apply."
+                                link: vector
+                                unspec: true
                         string-origins:add_xp:
                             points:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/add_xp
@@ -6495,6 +7429,14 @@ links:
                                 desc: A texture used for the menu’s own background sprites. (256x256 pixels)
                                 link: meta_texture
                                 unspec: true
+                            closeable:
+                                desc: "false = the menu can't be closed without picking an entry. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            on_close_action:
+                                desc: "Runs when the menu is closed without picking an entry."
+                                link: entity_action
+                                unspec: true
                         string-origins:random_teleport:
                             area_width:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/random_teleport
@@ -6534,6 +7476,10 @@ links:
                                 link: entity_action
                             success_action:
                                 desc: "Runs on the entity after a teleport that worked."
+                                link: entity_action
+                                unspec: true
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If the entity is removed by it, the teleport is skipped."
                                 link: entity_action
                                 unspec: true
                         string-origins:raycast:
@@ -6814,6 +7760,10 @@ links:
                                   - title: expression
                                     link: expression
                                     required: true
+                            fire_type:
+                                desc: "Which fire to light. Only does something with the Prometheus mod. minecraft:fire = normal fire."
+                                link: identifier
+                                unspec: true
                         string-origins:set_perspective:
                             perspective:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/set_perspective/
@@ -7268,6 +8218,10 @@ links:
                             fail_action:
                                 desc: Runs on the entity when the teleport is refused — by a condition, by an unloaded chunk, by a missing dimension, or by apoli:prevent_teleport.
                                 link: entity_action
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If the entity is removed by it, the teleport is skipped."
+                                link: entity_action
+                                unspec: true
                         string-origins:teleport_to_location:
                             id:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/teleport_to_location/
@@ -7286,6 +8240,10 @@ links:
                             fail_action:
                                 desc: Runs on the entity when nothing is saved under that name, when the saved dimension no longer exists, or when apoli:prevent_teleport refuses the move.
                                 link: entity_action
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If the entity is removed by it, the teleport is skipped."
+                                link: entity_action
+                                unspec: true
                         string-origins:teleport_to_spawn:
                             player_spawn:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/teleport_to_location/
@@ -7298,6 +8256,10 @@ links:
                             fail_action:
                                 desc: Runs on the entity when the teleport is refused, which for this action means apoli:prevent_teleport.
                                 link: entity_action
+                            before_action:
+                                desc: "Runs right before the teleport, after the destination was found and teleporting is allowed. If the entity is removed by it, the teleport is skipped."
+                                link: entity_action
+                                unspec: true
                         string-origins:toggle:
                             power:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/toggle
@@ -7528,8 +8490,38 @@ links:
                       - $More Apoli types
                       - origins:cooldown
                       - origins:store_data
-                      - $Fulkor Lib
+                      - $Point Blank (mod)
+                      - origins:refill_ammo
+                      - $Exposure (mod)
+                      - origins:update_picture
                     more:
+                        string-origins:refill_ammo:
+                            amount:
+                                desc: "Rounds to add. Default full."
+                                type: integer
+                                min: 1
+                                unspec: true
+                        string-origins:update_picture:
+                            index:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            all:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            delay:
+                                desc: "Ticks. Default 5."
+                                link: number_or_expression
+                                unspec: true
+                            success_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            fail_action:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
                         string-origins:cooldown:
                             ticks:
                                 desc: "Cooldown length."
@@ -7770,8 +8762,33 @@ links:
                       - origins:spawn_particles
                       - origins:store_data
                       - origins:tick_rate
-                      - $Fulkor Lib
+                      - origins:redstone_pulse
                     more:
+                        string-origins:redstone_pulse:
+                            mode:
+                                desc: "receive = the block acts powered; emit = it powers its neighbours. Default receive."
+                                enum: [receive, emit]
+                                unspec: true
+                            strength:
+                                desc: "Default 15."
+                                type: integer
+                                min: 1
+                                max: 15
+                                unspec: true
+                            duration:
+                                desc: "Ticks. Default 4."
+                                type: integer
+                                min: 1
+                                max: 72000
+                                unspec: true
+                            strong:
+                                desc: "Strong power. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            sides:
+                                desc: "Only these sides carry the signal. Default all."
+                                link: apoli_direction_or_list
+                                unspec: true
                         string-origins:glow:
                             red:
                                 desc: "0 to 1. Default 1."
@@ -8447,6 +9464,44 @@ links:
           - origins:modify_use_slowdown
           - origins:sprinting
           - origins:modify_block_bounciness
+          - origins:see_invisible
+          - origins:mobs_ignore
+          - origins:milk_immunity
+          - origins:velocity_immunity
+          - origins:instant_respawn
+          - origins:prevent_spawn_point
+          - origins:furnace
+          - origins:brewing_stand
+          - origins:gui
+          - sync:mobs_ignore
+          - $Spell Engine (mod)
+          - origins:spells
+          - origins:modify_spell
+          - origins:prevent_spell_cast
+          - origins:bypass_spell_requirements
+          - origins:action_on_spell_cast
+          - origins:action_on_spell_hit
+          - origins:action_when_hit_by_spell
+          - $Point Blank (mod)
+          - origins:modify_gun_damage
+          - origins:modify_gun_damage_taken
+          - origins:modify_head_shot_damage
+          - origins:modify_gun_fire_rate
+          - origins:modify_gun_recoil
+          - origins:modify_gun
+          - origins:prevent_aim
+          - origins:prevent_gun_fire
+          - origins:prevent_gun_reload
+          - origins:action_on_gun_fire
+          - origins:action_on_gun_block_hit
+          - origins:action_on_gun_hit
+          - origins:action_on_gun_kill
+          - origins:action_on_gun_reload
+          - $Exposure (mod)
+          - origins:action_on_picture
+          - origins:action_when_pictured
+          - origins:prevent_picture
+          - origins:action_on_picture_click
           - $Fulkor Lib
           - fulkor_lib:genshin_info
           - fulkor_lib:action_when_healed
@@ -8522,6 +9577,797 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-origins:see_invisible:
+                        opacity:
+                            desc: "How visible revealed entities are. Default 0.5."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        source:
+                            desc: "Which invisibility is seen through. Default any."
+                            link: apoli_invisible_source
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = holder, target = the invisible entity."
+                            link: bientity_condition
+                            unspec: true
+                    string-origins:mobs_ignore:
+                        mob_condition:
+                            desc: "Which mobs ignore the holder. Default all."
+                            link: entity_condition
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = holder, target = the mob."
+                            link: bientity_condition
+                            unspec: true
+                        provokable:
+                            desc: "true = a mob the holder attacked fights back anyway. Default true."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:milk_immunity:
+                        effect:
+                            desc: ""
+                            link: status_effect
+                            unspec: true
+                        effects:
+                            desc: ""
+                            link: apoli_status_effect_or_list
+                            unspec: true
+                        effect_type:
+                            desc: "By category."
+                            link: apoli_effect_category_or_list
+                            unspec: true
+                        inverted:
+                            desc: "true = protect every effect except the listed ones. Default false."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:velocity_immunity:
+                        entity:
+                            desc: "Block the entity add_velocity. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        bientity:
+                            desc: "Block the bi-entity add_velocity aimed at the holder. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = who pushes, target = holder."
+                            link: bientity_condition
+                            unspec: true
+                    string-origins:instant_respawn: {}
+                    string-origins:prevent_spawn_point:
+                        source:
+                            desc: "Which ways of setting it are blocked. Default all."
+                            link: apoli_spawn_source_or_list
+                            unspec: true
+                        message:
+                            desc: "Shown on the action bar when blocked."
+                            link: text_component
+                            unspec: true
+                    string-origins:furnace:
+                        furnace_type:
+                            desc: "Default furnace."
+                            enum: [furnace, blast_furnace, smoker]
+                            unspec: true
+                        title:
+                            desc: "Screen title. Default the block's name."
+                            link: text_component
+                            unspec: true
+                        key:
+                            desc: "Key that opens it. Default the primary active key."
+                            link: keybind
+                            unspec: true
+                        cook_speed:
+                            desc: "Speed multiplier, above 0. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel_efficiency:
+                            desc: "Fuel lasts this many times longer. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel:
+                            desc: "items = normal fuel slot; none = free; hunger = costs fuel_cost exhaustion per burn; resource = takes fuel_cost from fuel_resource. Default items."
+                            enum: [items, none, hunger, resource]
+                            unspec: true
+                        fuel_cost:
+                            desc: "Cost per burn for hunger / resource. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel_resource:
+                            desc: "Resource power used by fuel: resource."
+                            link: meta_power_id
+                            unspec: true
+                        fuel_burn_time:
+                            desc: "Ticks of burn bought by one payment. Default 200."
+                            type: integer
+                            min: 1
+                            unspec: true
+                        tick_while_closed:
+                            desc: "Keeps working when the screen is closed. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        finish_action:
+                            desc: "Runs each time an item finishes."
+                            link: entity_action
+                            unspec: true
+                        drop_on_death:
+                            desc: "Contents drop when the holder dies. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        drop_on_death_filter:
+                            desc: "Only these drop."
+                            link: item_condition
+                            unspec: true
+                        recoverable:
+                            desc: "Contents go back to the player when the power is removed. Default true."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:brewing_stand:
+                        title:
+                            desc: "Screen title. Default the block's name."
+                            link: text_component
+                            unspec: true
+                        key:
+                            desc: "Key that opens it. Default the primary active key."
+                            link: keybind
+                            unspec: true
+                        cook_speed:
+                            desc: "Speed multiplier, above 0. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel_efficiency:
+                            desc: "Fuel lasts this many times longer. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel:
+                            desc: "items = normal fuel slot; none = free; hunger = costs fuel_cost exhaustion per burn; resource = takes fuel_cost from fuel_resource. Default items."
+                            enum: [items, none, hunger, resource]
+                            unspec: true
+                        fuel_cost:
+                            desc: "Cost per burn for hunger / resource. Default 1.0."
+                            type: number
+                            min: 0
+                            unspec: true
+                        fuel_resource:
+                            desc: "Resource power used by fuel: resource."
+                            link: meta_power_id
+                            unspec: true
+                        fuel_burn_time:
+                            desc: "Ticks of burn bought by one payment. Default 200."
+                            type: integer
+                            min: 1
+                            unspec: true
+                        tick_while_closed:
+                            desc: "Keeps working when the screen is closed. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        finish_action:
+                            desc: "Runs each time an item finishes."
+                            link: entity_action
+                            unspec: true
+                        drop_on_death:
+                            desc: "Contents drop when the holder dies. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        drop_on_death_filter:
+                            desc: "Only these drop."
+                            link: item_condition
+                            unspec: true
+                        recoverable:
+                            desc: "Contents go back to the player when the power is removed. Default true."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:gui:
+                        title:
+                            desc: "Screen title."
+                            link: text_component
+                            unspec: true
+                        key:
+                            desc: "Key that opens it. Default the primary active key."
+                            link: keybind
+                            unspec: true
+                        open_with_key:
+                            desc: "false = only open_station opens it. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        id:
+                            desc: "Storage name; two gui powers with the same id share contents. Default the power id."
+                            link: identifier
+                            unspec: true
+                        width:
+                            desc: "Panel width. Default 176."
+                            type: integer
+                            min: 1
+                            unspec: true
+                        height:
+                            desc: "Panel height. Default 166."
+                            type: integer
+                            min: 1
+                            unspec: true
+                        show_inventory:
+                            desc: "Show the player's inventory under the panel. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        inventory_x:
+                            desc: "Default 0."
+                            type: integer
+                            unspec: true
+                        inventory_y:
+                            desc: "Default 0."
+                            type: integer
+                            unspec: true
+                        show_vanilla_background:
+                            desc: "Default false."
+                            enum: [true, false]
+                            unspec: true
+                        memory:
+                            desc: "Keep slots / sliders / text after closing; false = items go back to the player. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        pause_game:
+                            desc: "Default false."
+                            enum: [true, false]
+                            unspec: true
+                        closeable:
+                            desc: "false = Esc doesn't close it (use close_gui). Default true."
+                            enum: [true, false]
+                            unspec: true
+                        elements:
+                            desc: The screen's elements.
+                            type: list
+                            vals:
+                                link: gui_element
+                            unspec: true
+                    string-sync:mobs_ignore:
+                        mob_condition:
+                            desc: "Which mobs ignore the holder. Default all."
+                            link: entity_condition
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = holder, target = the mob."
+                            link: bientity_condition
+                            unspec: true
+                        provokable:
+                            desc: "true = a mob the holder attacked fights back anyway. Default true."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:spells:
+                        spells:
+                            desc: "Spells granted while active."
+                            link: identifier_single_or_array
+                            required: true
+                        always:
+                            desc: "Usable without a spell-holding item. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:modify_spell:
+                        cast_time:
+                            desc: "Changes matching spells' cast time (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        cooldown:
+                            desc: "Changes matching spells' cooldown (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        range:
+                            desc: "Changes matching spells' range (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:prevent_spell_cast:
+                        message:
+                            desc: "Shown on the action bar."
+                            link: text_component
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:bypass_spell_requirements:
+                        cooldown:
+                            desc: "Default true."
+                            enum: [true, false]
+                            unspec: true
+                        items:
+                            desc: "Default true."
+                            enum: [true, false]
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:action_on_spell_cast:
+                        entity_action:
+                            desc: "On the caster."
+                            link: entity_action
+                            unspec: true
+                        bientity_action:
+                            desc: "Caster to each target."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: "Filters targets."
+                            link: bientity_condition
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:action_on_spell_hit:
+                        bientity_action:
+                            desc: "Actor = holder, target = the hit entity."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: ""
+                            link: bientity_condition
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:action_when_hit_by_spell:
+                        bientity_action:
+                            desc: "Actor = the caster, target = holder."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: ""
+                            link: bientity_condition
+                            unspec: true
+                        spell:
+                            desc: "Only these spells (ids or #tags). Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                        school:
+                            desc: "Only spells of these schools, e.g. spell_power:fire. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                    string-origins:modify_gun_damage:
+                        modifier:
+                            desc: "Applied to the damage."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the damage."
+                            link: attribute_modifier_array
+                            unspec: true
+                        headshot:
+                            desc: "Only headshots / body shots."
+                            enum: [true, false]
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = shooter, target = hit entity."
+                            link: bientity_condition
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:modify_gun_damage_taken:
+                        modifier:
+                            desc: "Applied to the damage."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the damage."
+                            link: attribute_modifier_array
+                            unspec: true
+                        headshot:
+                            desc: "Only headshots / body shots."
+                            enum: [true, false]
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = shooter, target = hit entity."
+                            link: bientity_condition
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:modify_head_shot_damage:
+                        modifier:
+                            desc: "Applied to the headshot multiplier."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the headshot multiplier."
+                            link: attribute_modifier_array
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = shooter, target = hit entity."
+                            link: bientity_condition
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:modify_gun_fire_rate:
+                        modifier:
+                            desc: "Applied to the fire rate."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the fire rate."
+                            link: attribute_modifier_array
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:modify_gun_recoil:
+                        modifier:
+                            desc: "Applied to the recoil."
+                            link: attribute_modifier
+                            unspec: true
+                        modifiers:
+                            desc: "Applied to the recoil."
+                            link: attribute_modifier_array
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:modify_gun:
+                        inaccuracy:
+                            desc: "Attribute modifier(s) for inaccuracy (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        aim_inaccuracy:
+                            desc: "Attribute modifier(s) for aim inaccuracy (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        aim_time:
+                            desc: "Attribute modifier(s) for aim time (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        bullet_speed:
+                            desc: "Attribute modifier(s) for bullet speed (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        armor_ignore:
+                            desc: "Attribute modifier(s) for armor ignore (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        knockback:
+                            desc: "Attribute modifier(s) for knockback (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        pierce:
+                            desc: "Attribute modifier(s) for pierce (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        effective_range:
+                            desc: "Attribute modifier(s) for effective range (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        weight:
+                            desc: "Attribute modifier(s) for weight (never below 0)."
+                            link: apoli_modifier_or_list
+                            unspec: true
+                        ammo_save_chance:
+                            desc: "Chance a shot uses no ammo. Default 0."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:prevent_aim:
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:prevent_gun_fire:
+                        message:
+                            desc: "Shown on the action bar."
+                            link: text_component
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:prevent_gun_reload:
+                        message:
+                            desc: "Shown on the action bar."
+                            link: text_component
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_gun_fire:
+                        entity_action:
+                            desc: "On the holder."
+                            link: entity_action
+                            unspec: true
+                        item_action:
+                            desc: "On the gun."
+                            link: item_action
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_gun_block_hit:
+                        block_action:
+                            desc: ""
+                            link: block_action
+                            unspec: true
+                        block_condition:
+                            desc: ""
+                            link: block_condition
+                            unspec: true
+                        entity_action:
+                            desc: ""
+                            link: entity_action
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_gun_hit:
+                        headshot:
+                            desc: "Only headshots / body shots."
+                            enum: [true, false]
+                            unspec: true
+                        bientity_action:
+                            desc: ""
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = shooter, target = hit entity."
+                            link: bientity_condition
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_gun_kill:
+                        headshot:
+                            desc: "Only headshots / body shots."
+                            enum: [true, false]
+                            unspec: true
+                        bientity_action:
+                            desc: ""
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: "Actor = shooter, target = hit entity."
+                            link: bientity_condition
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_gun_reload:
+                        when:
+                            desc: "Default start."
+                            enum: [start, finish]
+                            unspec: true
+                        entity_action:
+                            desc: ""
+                            link: entity_action
+                            unspec: true
+                        item_action:
+                            desc: "On the gun."
+                            link: item_action
+                            unspec: true
+                        gun:
+                            desc: "Only these guns. Default all."
+                            link: identifier_single_or_array
+                            unspec: true
+                        gun_type:
+                            desc: "Only guns of these Point Blank gun types. Default all."
+                            link: apoli_string_or_list
+                            unspec: true
+                    string-origins:action_on_picture:
+                        bientity_action:
+                            desc: "Holder to each entity in frame."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: ""
+                            link: bientity_condition
+                            unspec: true
+                        entity_action:
+                            desc: ""
+                            link: entity_action
+                            unspec: true
+                        block_action:
+                            desc: "At the picture's center."
+                            link: block_action
+                            unspec: true
+                        selfie:
+                            desc: "Only selfies / only non-selfies."
+                            enum: [true, false]
+                            unspec: true
+                        flash:
+                            desc: "Only with / without flash."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:action_when_pictured:
+                        bientity_action:
+                            desc: "Photographer to holder."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: ""
+                            link: bientity_condition
+                            unspec: true
+                        entity_action:
+                            desc: "On the holder."
+                            link: entity_action
+                            unspec: true
+                    string-origins:prevent_picture:
+                        bientity_condition:
+                            desc: "Photographer to holder."
+                            link: bientity_condition
+                            unspec: true
+                        hide:
+                            desc: "Invisible in pictures."
+                            enum: [true, false]
+                            unspec: true
+                        subject:
+                            desc: "Doesn't count as in frame."
+                            enum: [true, false]
+                            unspec: true
+                        taken_from:
+                            desc: "Pictures can't be taken from the holder's eyes."
+                            enum: [true, false]
+                            unspec: true
+                    string-origins:action_on_picture_click:
+                        button:
+                            desc: "Default left."
+                            enum: [left, right, middle]
+                            unspec: true
+                        range:
+                            desc: "Default 100."
+                            link: number_or_expression
+                            unspec: true
+                        same_dimension:
+                            desc: "Default false."
+                            enum: [true, false]
+                            unspec: true
+                        outline:
+                            desc: "Highlight what's under the cursor. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        close:
+                            desc: "Close the photo screen after. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        cooldown:
+                            desc: "Default 0."
+                            link: number_or_expression
+                            unspec: true
+                        hud_render:
+                            desc: ""
+                            link: hud_render
+                            unspec: true
+                        update_image:
+                            desc: ""
+                            enum: [true, false]
+                            unspec: true
+                        update_delay:
+                            desc: ""
+                            link: number_or_expression
+                            unspec: true
+                        bientity_action:
+                            desc: "Holder to the entity clicked in the photo."
+                            link: bientity_action
+                            unspec: true
+                        bientity_condition:
+                            desc: ""
+                            link: bientity_condition
+                            unspec: true
+                        block_action:
+                            desc: "On the block clicked."
+                            link: block_action
+                            unspec: true
+                        block_condition:
+                            desc: ""
+                            link: block_condition
+                            unspec: true
+                        entity_action:
+                            desc: ""
+                            link: entity_action
+                            unspec: true
+                        item_condition:
+                            desc: "The photograph."
+                            link: item_condition
+                            unspec: true
                     string-origins:action_on_advancement:
                         entity_action:
                             desc: "Runs on the holder."
@@ -13770,6 +15616,857 @@ links:
               link: apoli_perspective
     fulkor_energy_element:
         enum: [white, pyro, hydro, electro, cryo, anemo, geo, dendro]
+    apoli_direction:
+        enum: [down, up, north, south, west, east]
+    apoli_direction_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_direction
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_direction
+    apoli_axis:
+        enum: [x, y, z]
+    apoli_axis_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_axis
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_axis
+    apoli_effect_category:
+        enum: [beneficial, harmful, neutral]
+    apoli_effect_category_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_effect_category
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_effect_category
+    apoli_spawn_source:
+        enum: [bed, respawn_anchor, command, other]
+    apoli_spawn_source_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_spawn_source
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_spawn_source
+    apoli_fire_mode:
+        enum: [auto, semi, burst]
+    apoli_fire_mode_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: apoli_fire_mode
+          - title: multiple
+            type: list
+            vals:
+              link: apoli_fire_mode
+    apoli_status_effect_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: status_effect
+          - title: multiple
+            type: list
+            vals:
+              link: status_effect
+    apoli_modifier_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: attribute_modifier
+          - title: multiple
+            link: attribute_modifier_array
+    apoli_text_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: text_component
+          - title: lines
+            type: list
+            vals:
+              link: text_component
+    apoli_invisible_source:
+        desc: "One source or a list. A source is \"any\", \"effect\", a power id, \"#ns:tag\" (any power in that power tag), or an object."
+        unspec: true
+        or:
+          - title: string
+            type: string
+          - title: object
+            type: object
+            props:
+              type:
+                  desc: "Which kind of invisibility."
+                  enum: [any, effect, power, power_tag]
+                  unspec: true
+              effect:
+                  desc: "Status effect id (effect)."
+                  link: status_effect
+                  unspec: true
+              power:
+                  desc: "Power id (power)."
+                  link: meta_power_id
+                  unspec: true
+              tag:
+                  desc: "Power tag id (power_tag)."
+                  link: identifier
+                  unspec: true
+          - title: list
+            type: list
+            vals:
+              type: string
+    apoli_station:
+        enum: [crafting_table, stonecutter, anvil, smithing_table, loom, grindstone, cartography_table, enchanting_table]
+    apoli_gui_anchor:
+        enum: [top_left, top, top_right, left, center, right, bottom_left, bottom, bottom_right]
+    gui_element:
+        unspec: none
+        or:
+          - title: element
+            type: object
+            props:
+                type:
+                    required: true
+                    enum: [apoli:image, apoli:text, apoli:tooltip, apoli:text_box, apoli:button, apoli:slider, apoli:entity, apoli:slot, apoli:slot_grid]
+                    more:
+                        string-apoli:image:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            texture_location:
+                                desc: "Texture id."
+                                link: meta_texture
+                                required: true
+                            u:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            v:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            texture_width:
+                                desc: "Size of the whole texture sheet. Default the element's size."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            texture_height:
+                                desc: "Size of the whole texture sheet. Default the element's size."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            red:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            green:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            blue:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            alpha:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            progress:
+                                desc: "0 to 1: draw only that part, for bars."
+                                link: number_or_expression
+                                unspec: true
+                            progress_direction:
+                                desc: "Default right; horizontal = right, vertical = up."
+                                enum: [right, left, up, down, horizontal, vertical]
+                                unspec: true
+                            progress_invert:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-apoli:text:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            text:
+                                desc: "The text. May contain $(player), $(slider), $(slider:id), $(text_box:id) or $(expression)."
+                                link: text_component
+                                required: true
+                            color:
+                                desc: "ARGB color. Default white."
+                                link: meta_color
+                                unspec: true
+                            red:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            green:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            blue:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            alpha:
+                                desc: "Tint, 0 to 1. Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            scale:
+                                desc: "Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            shadow:
+                                desc: "Default true."
+                                enum: [true, false]
+                                unspec: true
+                            centered:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-apoli:tooltip:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                        string-apoli:text_box:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            id:
+                                desc: "Read by the text_box condition and $(text_box:id)."
+                                type: string
+                                unspec: true
+                            start_text:
+                                desc: "Default empty."
+                                type: string
+                                unspec: true
+                            hint:
+                                desc: "Grey placeholder text."
+                                link: text_component
+                                unspec: true
+                            max_length:
+                                desc: "Default 32."
+                                type: integer
+                                min: 1
+                                max: 256
+                                unspec: true
+                            filter:
+                                desc: "Regex: only text matching it can be typed."
+                                type: string
+                                unspec: true
+                            text_color:
+                                desc: "ARGB color. Default white."
+                                link: meta_color
+                                unspec: true
+                            background:
+                                desc: "Default true."
+                                enum: [true, false]
+                                unspec: true
+                            clear_on_submit:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            action_on_type:
+                                desc: "Runs on each edit."
+                                link: entity_action
+                                unspec: true
+                            action_on_submit:
+                                desc: "Runs on Enter."
+                                link: entity_action
+                                unspec: true
+                            typing_condition:
+                                desc: "Typing is allowed only while this passes."
+                                link: entity_condition
+                                unspec: true
+                        string-apoli:button:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            texture_location:
+                                desc: "None = vanilla button."
+                                link: meta_texture
+                                unspec: true
+                            hover_texture_location:
+                                desc: ""
+                                link: meta_texture
+                                unspec: true
+                            pressed_texture_location:
+                                desc: ""
+                                link: meta_texture
+                                unspec: true
+                            disabled_texture_location:
+                                desc: ""
+                                link: meta_texture
+                                unspec: true
+                            text:
+                                desc: "Button label."
+                                link: text_component
+                                unspec: true
+                            text_color:
+                                desc: "ARGB color. Default white."
+                                link: meta_color
+                                unspec: true
+                            hover_text_color:
+                                desc: "ARGB color."
+                                link: meta_color
+                                unspec: true
+                            disabled_text_color:
+                                desc: "ARGB color. Default #FFA0A0A0."
+                                link: meta_color
+                                unspec: true
+                            text_shadow:
+                                desc: "Default true."
+                                enum: [true, false]
+                                unspec: true
+                            text_align:
+                                desc: "Default center."
+                                enum: [left, center, right]
+                                unspec: true
+                            text_x:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            text_y:
+                                desc: "Default centered."
+                                link: number_or_expression
+                                unspec: true
+                            texture_width:
+                                desc: ""
+                                type: integer
+                                min: 1
+                                unspec: true
+                            texture_height:
+                                desc: ""
+                                type: integer
+                                min: 1
+                                unspec: true
+                            action_on_press:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            action_while_pressed:
+                                desc: "Every tick while held."
+                                link: entity_action
+                                unspec: true
+                            action_on_release:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            press_condition:
+                                desc: "Failing = disabled look."
+                                link: entity_condition
+                                unspec: true
+                            cooldown:
+                                desc: "Ticks. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                        string-apoli:slider:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            id:
+                                desc: "Read by the slider condition and $(slider:id)."
+                                type: string
+                                unspec: true
+                            background_texture_location:
+                                desc: ""
+                                link: meta_texture
+                                unspec: true
+                            slider_texture_location:
+                                desc: "The handle."
+                                link: meta_texture
+                                unspec: true
+                            slider_width:
+                                desc: "Handle width. Default 8."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            min:
+                                desc: "Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            max:
+                                desc: "Default 100."
+                                link: number_or_expression
+                                unspec: true
+                            step:
+                                desc: "Default 1."
+                                link: number_or_expression
+                                unspec: true
+                            start_value:
+                                desc: "Default min."
+                                link: number_or_expression
+                                unspec: true
+                            text:
+                                desc: "Label; $(slider) is the value."
+                                link: text_component
+                                unspec: true
+                            text_color:
+                                desc: "ARGB color. Default white."
+                                link: meta_color
+                                unspec: true
+                            action_on_slide:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            action_on_release:
+                                desc: ""
+                                link: entity_action
+                                unspec: true
+                            slide_condition:
+                                desc: ""
+                                link: entity_condition
+                                unspec: true
+                        string-apoli:entity:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            entity_type:
+                                desc: "A fresh entity of this type."
+                                link: entity_type
+                                unspec: true
+                            equipment:
+                                desc: "Worn / held items."
+                                type: list
+                                vals:
+                                    type: object
+                                    props:
+                                        slot:
+                                            desc: ""
+                                            enum: [head, chest, legs, feet, mainhand, offhand, body]
+                                            required: true
+                                        item:
+                                            desc: ""
+                                            link: item_stack
+                                            required: true
+                                unspec: true
+                            nbt:
+                                desc: ""
+                                link: nbt
+                                unspec: true
+                            selector:
+                                desc: "A target selector run as the player (\"@s\" = the player); shows the first match in the same dimension."
+                                type: string
+                                unspec: true
+                            set:
+                                desc: "An entity set id: shows its first member in the same dimension."
+                                link: meta_power_id
+                                unspec: true
+                            follow_mouse:
+                                desc: "Looks at the cursor. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            scale:
+                                desc: "Default fits the box."
+                                link: number_or_expression
+                                unspec: true
+                            show_scale:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            fit_scale:
+                                desc: "Default 1."
+                                link: number_or_expression
+                                unspec: true
+                        string-apoli:slot:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            mode:
+                                desc: "input = player can put / take; output = take only; display = shows item, can't be touched. Default input."
+                                enum: [input, output, display]
+                                unspec: true
+                            id:
+                                desc: "Slot name used by gui_slot_action, modify_gui_slot, gui_craft, gui_slot and item_in_gui."
+                                type: string
+                                unspec: true
+                            item_condition:
+                                desc: "Only matching items fit."
+                                link: item_condition
+                                unspec: true
+                            max_stack:
+                                desc: "Largest stack allowed."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            item:
+                                desc: "Start content / the shown item."
+                                link: item_stack
+                                unspec: true
+                            background:
+                                desc: "Draw the slot frame. Default Apoli's default for that slot."
+                                enum: [true, false]
+                                unspec: true
+                        string-apoli:slot_grid:
+                            x:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            y:
+                                desc: "Position from the anchor corner. Default 0."
+                                link: number_or_expression
+                                unspec: true
+                            anchor:
+                                desc: "Which corner / edge x and y are measured from. Default top_left."
+                                link: apoli_gui_anchor
+                                unspec: true
+                            width:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 100, button 80, slider 150, entity 50, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            height:
+                                desc: "Default per element: image / tooltip 16, text 0, text_box 16, button 20, slider 20, entity 70, slot 18."
+                                link: number_or_expression
+                                unspec: true
+                            relative_to:
+                                desc: "Measure from the panel or the whole window. Default panel."
+                                enum: [panel, screen]
+                                unspec: true
+                            gui_scale_lock:
+                                desc: "Draw at this GUI scale regardless of the player's setting; 0 = off. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            condition:
+                                desc: "The element is shown / active only while this passes."
+                                link: entity_condition
+                                unspec: true
+                            tooltip:
+                                desc: "Hover text (a list = lines)."
+                                link: apoli_text_or_list
+                                unspec: true
+                            rows:
+                                desc: "1 to 32."
+                                type: integer
+                                min: 1
+                                max: 32
+                                required: true
+                            columns:
+                                desc: "1 to 32."
+                                type: integer
+                                min: 1
+                                max: 32
+                                required: true
+                            cell_size:
+                                desc: "16 to 256. Default 18."
+                                type: integer
+                                min: 16
+                                max: 256
+                                unspec: true
+                            visible:
+                                desc: "Which cells are shown. Default all."
+                                link: apoli_string_or_list
+                                unspec: true
+                            trim:
+                                desc: "Shrink the box to the shown cells. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            mode:
+                                desc: "input = player can put / take; output = take only; display = shows item, can't be touched. Default input."
+                                enum: [input, output, display]
+                                unspec: true
+                            id:
+                                desc: "Slot name used by gui_slot_action, modify_gui_slot, gui_craft, gui_slot and item_in_gui."
+                                type: string
+                                unspec: true
+                            item_condition:
+                                desc: "Only matching items fit."
+                                link: item_condition
+                                unspec: true
+                            max_stack:
+                                desc: "Largest stack allowed."
+                                type: integer
+                                min: 1
+                                unspec: true
+                            item:
+                                desc: "Start content / the shown item."
+                                link: item_stack
+                                unspec: true
+                            background:
+                                desc: "Draw the slot frame. Default Apoli's default for that slot."
+                                enum: [true, false]
+                                unspec: true
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
