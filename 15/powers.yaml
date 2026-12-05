@@ -408,6 +408,7 @@ links:
                       - fulkor_lib:has_memosprite_target
                       - fulkor_lib:weapon_refinement
                       - fulkor_lib:energy
+                      - fulkor_lib:rider_input
                       - $General Conditions
                       - origins:nothing
                       - origins:all_of
@@ -569,6 +570,31 @@ links:
                       - origins:xp_points
 
                     more:
+                        string-fulkor_lib:rider_input:
+                            jump:
+                                desc: "Jump. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
+                            sprint:
+                                desc: "Sprint. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
+                            forward:
+                                desc: "Walk forward. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
+                            back:
+                                desc: "Walk back. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
+                            left:
+                                desc: "Strafe left. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
+                            right:
+                                desc: "Strafe right. true = holds it, false = doesn't. Default any."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:fps:
                             comparison:
                                 desc: ""
@@ -5037,6 +5063,7 @@ links:
                       - fulkor_lib:cast_memosprite_skill
                       - fulkor_lib:at_memosprite_target
                       - fulkor_lib:modify_energy
+                      - fulkor_lib:ride_memosprite
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -5191,6 +5218,19 @@ links:
                       - origins:revoke_advancement
 
                     more:
+                        string-fulkor_lib:ride_memosprite:
+                            memosprite:
+                                desc: "The memosprite's id; its file needs a ride block."
+                                link: identifier
+                                required: true
+                            summon:
+                                desc: "None of it out = summon it at the player first. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            toggle:
+                                desc: "Already riding it = get off instead. Default true."
+                                enum: [true, false]
+                                unspec: true
                         string-origins:open_station:
                             station:
                                 desc: "A vanilla station screen to open (works anywhere). Ignored when power is set."
@@ -5716,9 +5756,9 @@ links:
                                 unspec: true
                         string-fulkor_lib:cast_memosprite_skill:
                             memosprite:
-                                desc: "Which memosprite."
+                                desc: "Asks a memosprite to use a slot; its AI does it when it can (waits up to 5 s). Left out: the one you're riding, else all of your memosprites. When you ride a memosprite (left out, or its id), the mount uses the slot right away at what you look at, if its ride block allows it."
                                 link: identifier
-                                required: true
+                                unspec: true
                             slot:
                                 desc: "Which slot to use."
                                 link: fulkor_memosprite_slot
@@ -9250,6 +9290,8 @@ links:
           - fulkor_lib:lifesteal
           - fulkor_lib:action_on_memosprite
           - fulkor_lib:action_on_nearby_ability
+          - fulkor_lib:screen_color
+          - fulkor_lib:sound_filter
           - $Regular Types
           - origins:nothing
           - origins:simple
@@ -9539,6 +9581,80 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:screen_color:
+                        keep:
+                            desc: "The colors that stay. Default [\"#FF0000\"]. [] = plain black and white. Each entry is a color or an object."
+                            type: list
+                            vals:
+                                link: fulkor_screen_keep_entry
+                            unspec: true
+                        tolerance:
+                            desc: "How close a hue must be to stay (for entries without their own). 0.1-0.15 if too little of the color survives; lower if nearby colors sneak in. Default 0.06."
+                            type: number
+                            min: 0
+                            max: 0.5
+                            unspec: true
+                        strength:
+                            desc: "How gray everything else gets (0.5 = washed out). Default 1."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        fade_in:
+                            desc: "Ticks to fade in when the power turns on; 0 = instant. Default 20."
+                            type: integer
+                            min: 0
+                            max: 1200
+                            unspec: true
+                        fade_out:
+                            desc: "Ticks to fade out when it turns off. Default 20."
+                            type: integer
+                            min: 0
+                            max: 1200
+                            unspec: true
+                    string-fulkor_lib:sound_filter:
+                        low_pass:
+                            desc: "How much of the high sounds is left: 0.08 = underwater, 0.3 = through a wall, 1 = no filter. Default 1."
+                            type: number
+                            min: 0
+                            max: 1
+                            unspec: true
+                        volume:
+                            desc: "Loudness multiplier (0 = silent). Default 1."
+                            type: number
+                            min: 0
+                            max: 4
+                            unspec: true
+                        pitch:
+                            desc: "Pitch and speed multiplier (0.7 = deeper and slower). Default 1."
+                            type: number
+                            min: 0.5
+                            max: 2
+                            unspec: true
+                        categories:
+                            desc: "Only sounds in these categories (record = jukeboxes). Default all."
+                            link: fulkor_sound_category_or_list
+                            unspec: true
+                        sounds:
+                            desc: "Only these sounds. Default all."
+                            link: fulkor_sound_event_or_list
+                            unspec: true
+                        exclude:
+                            desc: "Never these sounds."
+                            link: fulkor_sound_event_or_list
+                            unspec: true
+                        fade_in:
+                            desc: "Ticks. Default 20."
+                            type: integer
+                            min: 0
+                            max: 1200
+                            unspec: true
+                        fade_out:
+                            desc: "Ticks. Default 20."
+                            type: integer
+                            min: 0
+                            max: 1200
+                            unspec: true
                     string-origins:see_invisible:
                         opacity:
                             desc: "How visible revealed entities are. Default 0.5."
@@ -16429,6 +16545,60 @@ links:
                                 desc: "Draw the slot frame. Default Apoli's default for that slot."
                                 enum: [true, false]
                                 unspec: true
+    fulkor_screen_color:
+        helper:
+            title: Color
+            id: enums
+            list: fulkor_screen_color_names
+        type: string
+    fulkor_screen_keep_entry:
+        helper:
+            title: Color
+            id: enums
+            list: fulkor_screen_color_names
+        unspec: true
+        or:
+          - title: color
+            type: string
+          - title: object
+            type: object
+            props:
+              color:
+                  desc: "A color: #RRGGBB or a vanilla color name."
+                  link: fulkor_screen_color
+                  required: true
+              tolerance:
+                  desc: "Its own tolerance. Default the power's tolerance."
+                  type: number
+                  min: 0
+                  max: 0.5
+                  unspec: true
+              condition:
+                  desc: "Turns just this color on and off (it fades like the power). Checked on the holder."
+                  link: entity_condition
+                  unspec: true
+    fulkor_sound_category_or_list:
+        unspec: true
+        or:
+          - title: single
+            link: sound_category
+          - title: multiple
+            type: list
+            vals:
+              link: sound_category
+    fulkor_sound_event_or_list:
+        helper:
+            title: Sound Event
+            id: enum_sound_event
+            list: sound_events
+        unspec: true
+        or:
+          - title: single
+            link: identifier
+          - title: multiple
+            type: list
+            vals:
+              link: identifier
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
