@@ -13,6 +13,13 @@ links:
                 type:
                     href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-conditions/bi-entity-condition-types
                     enum:
+                      - $Fulkor Lib
+                      - fulkor_lib:affected_aura
+                      - fulkor_lib:same_party
+                      - fulkor_lib:hunted
+                      - fulkor_lib:ally_memosprite
+                      - fulkor_lib:memosprite_target
+                      - $General Conditions
                       - origins:nothing
                       - origins:all_of
                       - origins:any_of
@@ -44,11 +51,6 @@ links:
                       - origins:same_team
                       - origins:script
                       - origins:send_condition
-                      - $DEPRECATED
-                      - origins:and
-                      - origins:or
-                      - origins:chance
-                      - $More Apoli types
                       - origins:grabbed
                       - origins:possessing
                       - origins:projectile_owner
@@ -56,12 +58,10 @@ links:
                       - origins:gamerule
                       - $Exposure (mod)
                       - origins:pictured
-                      - $Fulkor Lib
-                      - fulkor_lib:affected_aura
-                      - fulkor_lib:same_party
-                      - fulkor_lib:hunted
-                      - fulkor_lib:ally_memosprite
-                      - fulkor_lib:memosprite_target
+                      - $DEPRECATED
+                      - origins:and
+                      - origins:or
+                      - origins:chance
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -391,6 +391,24 @@ links:
                 type:
                     href: https://0vergrown.github.io/Handbook/docs/datapack/bientity-conditions/bi-entity-condition-types
                     enum:
+                      - $Fulkor Lib
+                      - fulkor_lib:genshin_info
+                      - fulkor_lib:affected_aura
+                      - fulkor_lib:in_domain
+                      - fulkor_lib:artifact_set
+                      - fulkor_lib:in_party
+                      - fulkor_lib:party_size
+                      - fulkor_lib:origin_in_party
+                      - fulkor_lib:power_in_party
+                      - fulkor_lib:quest_progress
+                      - fulkor_lib:matching_weapon
+                      - fulkor_lib:hunted
+                      - fulkor_lib:has_memosprite
+                      - fulkor_lib:is_memosprite
+                      - fulkor_lib:has_memosprite_target
+                      - fulkor_lib:weapon_refinement
+                      - fulkor_lib:energy
+                      - $General Conditions
                       - origins:nothing
                       - origins:all_of
                       - origins:any_of
@@ -485,51 +503,6 @@ links:
                       - origins:using_effective_tool
                       - origins:using_item
                       - origins:xp
-                      - $Origins Conditions
-                      - origins:origin
-                      - origins:origin_tag
-                      - origins:stored_origin
-                      - origins:stored_value
-                      - origins:swapped
-
-                      - $Addons
-
-                      - $Accessories|Curios|Trinkets
-                      - origins:accessory_equipped_count
-                      - origins:accessory_slot_count
-                      - origins:equipped_accessory
-
-                      - $Birdsong
-                      - birdsong:voice_disabled
-                      - birdsong:voice_listeners
-                      - birdsong:voice_loudness
-                      - birdsong:voice_speaking
-                      - birdsong:voice_whispering
-
-                      - $Hardcore Revival
-                      - origins:knocked_out
-
-                      - $WoodWalkers
-                      - origins:can_use_shape_ability
-                      - origins:has_shape_ability
-                      - origins:shape_condition
-                      - origins:shape_ability_cooldown
-
-                      - $DEPRECATED
-                      - origins:and
-                      - origins:or
-                      - origins:chance
-                      - origins:food_level
-                      - origins:held_key
-                      - origins:key_held
-                      - origins:set_size
-                      - origins:stats
-                      - origins:status
-                      - origins:statistic
-                      - origins:team
-                      - origins:xp_levels
-                      - origins:xp_points
-                      - $More Apoli types
                       - origins:grabbed
                       - origins:in_entity_set
                       - origins:possessed
@@ -549,6 +522,30 @@ links:
                       - origins:station_state
                       - origins:gamerule
                       - origins:item_in_gui
+                      - $Origins Conditions
+                      - origins:origin
+                      - origins:origin_tag
+                      - origins:stored_origin
+                      - origins:stored_value
+                      - origins:swapped
+                      - $Addons
+                      - $Accessories|Curios|Trinkets
+                      - origins:accessory_equipped_count
+                      - origins:accessory_slot_count
+                      - origins:equipped_accessory
+                      - $Birdsong
+                      - birdsong:voice_disabled
+                      - birdsong:voice_listeners
+                      - birdsong:voice_loudness
+                      - birdsong:voice_speaking
+                      - birdsong:voice_whispering
+                      - $Hardcore Revival
+                      - origins:knocked_out
+                      - $WoodWalkers
+                      - origins:can_use_shape_ability
+                      - origins:has_shape_ability
+                      - origins:shape_condition
+                      - origins:shape_ability_cooldown
                       - $Spell Engine (mod)
                       - origins:casting_spell
                       - origins:spell_on_cooldown
@@ -556,23 +553,20 @@ links:
                       - $Point Blank (mod)
                       - origins:aiming
                       - origins:reloading_gun
-                      - $Fulkor Lib
-                      - fulkor_lib:genshin_info
-                      - fulkor_lib:affected_aura
-                      - fulkor_lib:in_domain
-                      - fulkor_lib:artifact_set
-                      - fulkor_lib:in_party
-                      - fulkor_lib:party_size
-                      - fulkor_lib:origin_in_party
-                      - fulkor_lib:power_in_party
-                      - fulkor_lib:quest_progress
-                      - fulkor_lib:matching_weapon
-                      - fulkor_lib:hunted
-                      - fulkor_lib:has_memosprite
-                      - fulkor_lib:is_memosprite
-                      - fulkor_lib:has_memosprite_target
-                      - fulkor_lib:weapon_refinement
-                      - fulkor_lib:energy
+                      - $DEPRECATED
+                      - origins:and
+                      - origins:or
+                      - origins:chance
+                      - origins:food_level
+                      - origins:held_key
+                      - origins:key_held
+                      - origins:set_size
+                      - origins:stats
+                      - origins:status
+                      - origins:statistic
+                      - origins:team
+                      - origins:xp_levels
+                      - origins:xp_points
 
                     more:
                         string-origins:fps:
@@ -2216,20 +2210,10 @@ links:
                       - origins:script
                       - origins:send_condition
                       - origins:smeltable
-
+                      - origins:gamerule
                       - $Addons
-
                       - $Accessories|Curios|Trinkets
                       - origins:accessory
-                      - $DEPRECATED
-                      - origins:and
-                      - origins:or
-                      - origins:chance
-                      - origins:block
-                      - origins:holder
-                      - origins:trinket
-                      - $More Apoli types
-                      - origins:gamerule
                       - $Spell Engine (mod)
                       - origins:has_spell
                       - $Point Blank (mod)
@@ -2237,6 +2221,13 @@ links:
                       - origins:gun_ammo
                       - $Exposure (mod)
                       - origins:picture
+                      - $DEPRECATED
+                      - origins:and
+                      - origins:or
+                      - origins:chance
+                      - origins:block
+                      - origins:holder
+                      - origins:trinket
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -2589,13 +2580,12 @@ links:
                       - origins:script
                       - origins:slipperiness
                       - origins:water_loggable
+                      - origins:tick_rate
+                      - origins:gamerule
                       - $DEPRECATED
                       - origins:and
                       - origins:or
                       - origins:chance
-                      - $More Apoli types
-                      - origins:tick_rate
-                      - origins:gamerule
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -2895,12 +2885,11 @@ links:
                       - origins:empty
                       - origins:in_tag
                       - origins:still
+                      - origins:gamerule
                       - $DEPRECATED
                       - origins:and
                       - origins:or
                       - origins:chance
-                      - $More Apoli types
-                      - origins:gamerule
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -3017,12 +3006,11 @@ links:
                       - origins:in_tag
                       - origins:precipitation
                       - origins:temperature
+                      - origins:gamerule
                       - $DEPRECATED
                       - origins:and
                       - origins:or
                       - origins:chance
-                      - $More Apoli types
-                      - origins:gamerule
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -3156,11 +3144,8 @@ links:
                       - origins:in_tag
                       - origins:projectile
                       - origins:type
-                      - $DEPRECATED
-                      - origins:and
-                      - origins:or
-                      - origins:chance
-                      - origins:name
+                      - origins:source
+                      - origins:gamerule
                       - $Damage Tag Aliases
                       - origins:bypasses_armor
                       - origins:explosive
@@ -3168,13 +3153,15 @@ links:
                       - origins:from_falling
                       - origins:out_of_world
                       - origins:unblockable
-                      - $More Apoli types
-                      - origins:source
-                      - origins:gamerule
                       - $Spell Engine (mod)
                       - origins:spell
                       - $Point Blank (mod)
                       - origins:gun
+                      - $DEPRECATED
+                      - origins:and
+                      - origins:or
+                      - origins:chance
+                      - origins:name
                     more:
                         string-origins:gamerule:
                             gamerule:
@@ -3499,6 +3486,24 @@ links:
                 type:
                     href: https://0vergrown.github.io/Handbook/docs/datapack/introduction/actions/
                     enum:
+                      - $Fulkor Lib
+                      - fulkor_lib:genshin_damage
+                      - fulkor_lib:genshin_heal
+                      - fulkor_lib:genshin_shield
+                      - fulkor_lib:send_event
+                      - fulkor_lib:play_effect
+                      - fulkor_lib:stop_effect
+                      - fulkor_lib:trigger_effect
+                      - fulkor_lib:set_effect_params
+                      - fulkor_lib:camera_shake
+                      - fulkor_lib:play_camera
+                      - fulkor_lib:stop_camera
+                      - fulkor_lib:play_pose
+                      - fulkor_lib:stop_pose
+                      - fulkor_lib:hunt
+                      - fulkor_lib:remove_hunt
+                      - fulkor_lib:target_memosprite
+                      - fulkor_lib:modify_energy
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -3512,6 +3517,7 @@ links:
                       - origins:invert
                       - origins:actor_action
                       - origins:target_action
+                      - origins:both
                       - $General Actions
                       - origins:add_velocity
                       - origins:aggro_at
@@ -3533,20 +3539,6 @@ links:
                       - origins:teleport_to
                       - origins:transfer
                       - origins:transfer_effects
-                      - $Data Actions
-                      - origins:add_to_entity_set
-                      - origins:remove_from_entity_set
-                      - origins:copy_origin
-                      - origins:store_origin
-                      - origins:transfer_origin
-                      - origins:store_power
-                      - $DEPRECATED
-                      - origins:add_to_set
-                      - origins:chance
-                      - origins:raycast_between
-                      - origins:remove_from_set
-                      - $More Apoli types
-                      - origins:both
                       - origins:possess
                       - origins:modify_resource
                       - origins:switch_shape
@@ -3554,26 +3546,20 @@ links:
                       - origins:possession
                       - origins:change_shape
                       - origins:morph
+                      - $Data Actions
+                      - origins:add_to_entity_set
+                      - origins:remove_from_entity_set
+                      - origins:copy_origin
+                      - origins:store_origin
+                      - origins:transfer_origin
+                      - origins:store_power
                       - $Spell Engine (mod)
                       - origins:cast_spell
-                      - $Fulkor Lib
-                      - fulkor_lib:genshin_damage
-                      - fulkor_lib:genshin_heal
-                      - fulkor_lib:genshin_shield
-                      - fulkor_lib:send_event
-                      - fulkor_lib:play_effect
-                      - fulkor_lib:stop_effect
-                      - fulkor_lib:trigger_effect
-                      - fulkor_lib:set_effect_params
-                      - fulkor_lib:camera_shake
-                      - fulkor_lib:play_camera
-                      - fulkor_lib:stop_camera
-                      - fulkor_lib:play_pose
-                      - fulkor_lib:stop_pose
-                      - fulkor_lib:hunt
-                      - fulkor_lib:remove_hunt
-                      - fulkor_lib:target_memosprite
-                      - fulkor_lib:modify_energy
+                      - $DEPRECATED
+                      - origins:add_to_set
+                      - origins:chance
+                      - origins:raycast_between
+                      - origins:remove_from_set
                     more:
                         string-origins:cast_spell:
                             spell:
@@ -5023,6 +5009,34 @@ links:
                 type:
                     href: https://0vergrown.github.io/Handbook/docs/datapack/introduction/actions/
                     enum:
+                      - $Fulkor Lib
+                      - fulkor_lib:genshin_damage
+                      - fulkor_lib:genshin_heal
+                      - fulkor_lib:genshin_shield
+                      - fulkor_lib:add_stat
+                      - fulkor_lib:remove_stat
+                      - fulkor_lib:set_stat
+                      - fulkor_lib:send_event
+                      - fulkor_lib:play_effect
+                      - fulkor_lib:stop_effect
+                      - fulkor_lib:trigger_effect
+                      - fulkor_lib:set_effect_params
+                      - fulkor_lib:camera_shake
+                      - fulkor_lib:play_camera
+                      - fulkor_lib:stop_camera
+                      - fulkor_lib:play_pose
+                      - fulkor_lib:stop_pose
+                      - fulkor_lib:quest_progress
+                      - fulkor_lib:reset_questline
+                      - fulkor_lib:action_on_party
+                      - fulkor_lib:enter_domain
+                      - fulkor_lib:leave_domain
+                      - fulkor_lib:remove_hunt
+                      - fulkor_lib:summon_memosprite
+                      - fulkor_lib:dismiss_memosprite
+                      - fulkor_lib:cast_memosprite_skill
+                      - fulkor_lib:at_memosprite_target
+                      - fulkor_lib:modify_energy
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -5096,6 +5110,15 @@ links:
                       - origins:toggle
                       - origins:trigger_cooldown
                       - origins:unfreeze
+                      - origins:end_possession
+                      - origins:tick_rate
+                      - origins:open_station
+                      - origins:close_gui
+                      - origins:gui_slot_action
+                      - origins:modify_gui_slot
+                      - origins:gui_craft
+                      - origins:change_item_in_gui
+                      - origins:open_gui
                       - $Summon Actions
                       - origins:conjure_equipment
                       - origins:set_perspective
@@ -5131,22 +5154,27 @@ links:
                       - origins:store_value
                       - origins:suppress_power
                       - origins:unsuppress_power
-
+                      - origins:store_data
                       - $Addon Actions
-
                       - $Accessories|Curios|Trinkets
                       - origins:modify_accessory
-
                       - $Hardcore Revival
                       - origins:knock_out
                       - origins:revive
-
                       - $WoodWalkers
                       - origins:change_shape_ability_cooldown
                       - origins:shape_action
                       - origins:switch_shape
                       - origins:use_shape_ability
-
+                      - $Spell Engine (mod)
+                      - origins:cast_spell
+                      - origins:clear_spell_cooldown
+                      - $Point Blank (mod)
+                      - origins:refill_ammo
+                      - $Exposure (mod)
+                      - origins:take_picture
+                      - origins:picture_action
+                      - origins:teleport_to_picture
                       - $DEPRECATED
                       - origins:chance
                       - origins:action_on_set
@@ -5161,54 +5189,6 @@ links:
                       - origins:set_stat
                       - origins:grant_advancement
                       - origins:revoke_advancement
-                      - $More Apoli types
-                      - origins:end_possession
-                      - origins:store_data
-                      - origins:tick_rate
-                      - origins:open_station
-                      - origins:close_gui
-                      - origins:gui_slot_action
-                      - origins:modify_gui_slot
-                      - origins:gui_craft
-                      - origins:change_item_in_gui
-                      - origins:open_gui
-                      - $Spell Engine (mod)
-                      - origins:cast_spell
-                      - origins:clear_spell_cooldown
-                      - $Point Blank (mod)
-                      - origins:refill_ammo
-                      - $Exposure (mod)
-                      - origins:take_picture
-                      - origins:picture_action
-                      - origins:teleport_to_picture
-                      - $Fulkor Lib
-                      - fulkor_lib:genshin_damage
-                      - fulkor_lib:genshin_heal
-                      - fulkor_lib:genshin_shield
-                      - fulkor_lib:add_stat
-                      - fulkor_lib:remove_stat
-                      - fulkor_lib:set_stat
-                      - fulkor_lib:send_event
-                      - fulkor_lib:play_effect
-                      - fulkor_lib:stop_effect
-                      - fulkor_lib:trigger_effect
-                      - fulkor_lib:set_effect_params
-                      - fulkor_lib:camera_shake
-                      - fulkor_lib:play_camera
-                      - fulkor_lib:stop_camera
-                      - fulkor_lib:play_pose
-                      - fulkor_lib:stop_pose
-                      - fulkor_lib:quest_progress
-                      - fulkor_lib:reset_questline
-                      - fulkor_lib:action_on_party
-                      - fulkor_lib:enter_domain
-                      - fulkor_lib:leave_domain
-                      - fulkor_lib:remove_hunt
-                      - fulkor_lib:summon_memosprite
-                      - fulkor_lib:dismiss_memosprite
-                      - fulkor_lib:cast_memosprite_skill
-                      - fulkor_lib:at_memosprite_target
-                      - fulkor_lib:modify_energy
 
                     more:
                         string-origins:open_station:
@@ -8484,16 +8464,15 @@ links:
                       - origins:merge_nbt
                       - origins:modify
                       - origins:remove_enchantment
-                      - $DEPRECATED
-                      - origins:chance
-                      - origins:holder
-                      - $More Apoli types
                       - origins:cooldown
                       - origins:store_data
                       - $Point Blank (mod)
                       - origins:refill_ammo
                       - $Exposure (mod)
                       - origins:update_picture
+                      - $DEPRECATED
+                      - origins:chance
+                      - origins:holder
                     more:
                         string-origins:refill_ammo:
                             amount:
@@ -8757,7 +8736,6 @@ links:
                       - origins:script
                       - origins:set_block
                       - origins:spawn_entity
-                      - $More Apoli types
                       - origins:glow
                       - origins:spawn_particles
                       - origins:store_data
@@ -9255,8 +9233,24 @@ links:
                 link: meta_texture
     meta_power_type:
         enum:
+          - $Fulkor Lib
+          - fulkor_lib:genshin_info
+          - fulkor_lib:action_when_healed
+          - fulkor_lib:action_on_healing
+          - fulkor_lib:action_when_shielded
+          - fulkor_lib:action_on_shielding
+          - fulkor_lib:action_when_reacted
+          - fulkor_lib:action_on_reaction
+          - fulkor_lib:action_when_damaged
+          - fulkor_lib:action_on_ability
+          - fulkor_lib:action_on_event
+          - fulkor_lib:party_info
+          - fulkor_lib:questline
+          - fulkor_lib:elemental_infusion
+          - fulkor_lib:lifesteal
+          - fulkor_lib:action_on_memosprite
+          - fulkor_lib:action_on_nearby_ability
           - $Regular Types
-
           - origins:nothing
           - origins:simple
           - origins:attribute
@@ -9317,9 +9311,18 @@ links:
           - origins:walk_on_fluid
           - origins:water_breathing
           - origins:zoom
-
+          - origins:block_glow
+          - origins:sprinting
+          - origins:see_invisible
+          - origins:mobs_ignore
+          - origins:milk_immunity
+          - origins:velocity_immunity
+          - origins:instant_respawn
+          - origins:furnace
+          - origins:brewing_stand
+          - origins:gui
+          - sync:mobs_ignore
           - $Action Types
-
           - origins:action_on_block_break
           - origins:action_on_block_place
           - origins:action_on_block_use
@@ -9342,9 +9345,8 @@ links:
           - origins:action_on_wake_up
           - origins:action_over_time
           - origins:action_when_hit
-
+          - origins:action_on_advancement
           - $Modify Types
-
           - origins:attribute_modify_transfer
           - origins:modify_air_speed
           - origins:modify_anvil
@@ -9382,9 +9384,11 @@ links:
           - origins:modify_type_tag
           - origins:modify_velocity
           - origins:modify_xp_gain
-
+          - origins:modify_bounciness
+          - origins:modify_resource_change
+          - origins:modify_use_slowdown
+          - origins:modify_block_bounciness
           - $Prevent Types
-
           - origins:prevent_bee_anger
           - origins:prevent_being_used
           - origins:prevent_block_place
@@ -9405,75 +9409,30 @@ links:
           - origins:prevent_sleep
           - origins:prevent_sprinting
           - origins:prevent_use
-
+          - origins:prevent_spawn_point
           - $Addon Types
-
           - $Birdsong
           - birdsong:action_on_reply
           - birdsong:action_on_speak
           - birdsong:action_on_speech
           - birdsong:modify_speaking_range
-
           - $Accessories|Curios|Trinkets
           - origins:action_on_accessory_change
           - origins:modify_accessory_slots
           - origins:prevent_accessory_equip
           - origins:prevent_accessory_unequip
-
           - $Create
           - origins:create_goggles
-
           - $Hardcore Revival
           - origins:action_on_knockout
           - origins:action_on_revive
-
           - $Icarus
           - origins:wings
-
           - $WoodWalkers
           - origins:action_on_shape_ability_use
           - origins:action_on_shape_change
           - origins:prevent_shape_ability_use
           - origins:prevent_shape_change
-
-          - $DEPRECATED
-          - origins:active_self
-          - origins:action_on_being_used
-          - origins:action_on_entity_use
-          - origins:action_when_damage_taken
-          - origins:attacker_action_when_hit
-          - origins:burn
-          - origins:damage_over_time
-          - origins:exhaust
-          - origins:ignore_water
-          - origins:lava_vision
-          - origins:modify_attribute
-          - origins:modify_camera_submersion_type
-          - origins:modify_damage_dealt
-          - origins:modify_damage_taken
-          - origins:self_action_on_hit
-          - origins:self_action_on_kill
-          - origins:self_action_when_hit
-          - origins:target_action_on_hit
-          - origins:toggle_night_vision
-          - $More Apoli types
-          - origins:action_on_advancement
-          - origins:block_glow
-          - origins:modify_bounciness
-          - origins:modify_resource_change
-          - origins:modify_use_slowdown
-          - origins:sprinting
-          - origins:modify_block_bounciness
-          - origins:see_invisible
-          - origins:mobs_ignore
-          - origins:milk_immunity
-          - origins:velocity_immunity
-          - origins:instant_respawn
-          - origins:prevent_spawn_point
-          - origins:furnace
-          - origins:brewing_stand
-          - origins:gui
-          - sync:mobs_ignore
           - $Spell Engine (mod)
           - origins:spells
           - origins:modify_spell
@@ -9502,23 +9461,26 @@ links:
           - origins:action_when_pictured
           - origins:prevent_picture
           - origins:action_on_picture_click
-          - $Fulkor Lib
-          - fulkor_lib:genshin_info
-          - fulkor_lib:action_when_healed
-          - fulkor_lib:action_on_healing
-          - fulkor_lib:action_when_shielded
-          - fulkor_lib:action_on_shielding
-          - fulkor_lib:action_when_reacted
-          - fulkor_lib:action_on_reaction
-          - fulkor_lib:action_when_damaged
-          - fulkor_lib:action_on_ability
-          - fulkor_lib:action_on_event
-          - fulkor_lib:party_info
-          - fulkor_lib:questline
-          - fulkor_lib:elemental_infusion
-          - fulkor_lib:lifesteal
-          - fulkor_lib:action_on_memosprite
-          - fulkor_lib:action_on_nearby_ability
+          - $DEPRECATED
+          - origins:active_self
+          - origins:action_on_being_used
+          - origins:action_on_entity_use
+          - origins:action_when_damage_taken
+          - origins:attacker_action_when_hit
+          - origins:burn
+          - origins:damage_over_time
+          - origins:exhaust
+          - origins:ignore_water
+          - origins:lava_vision
+          - origins:modify_attribute
+          - origins:modify_camera_submersion_type
+          - origins:modify_damage_dealt
+          - origins:modify_damage_taken
+          - origins:self_action_on_hit
+          - origins:self_action_on_kill
+          - origins:self_action_when_hit
+          - origins:target_action_on_hit
+          - origins:toggle_night_vision
     power_meta:
         type: object
         show: true
