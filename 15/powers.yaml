@@ -409,6 +409,8 @@ links:
                       - fulkor_lib:weapon_refinement
                       - fulkor_lib:energy
                       - fulkor_lib:rider_input
+                      - fulkor_lib:plunging
+                      - fulkor_lib:constellation
                       - $General Conditions
                       - origins:nothing
                       - origins:all_of
@@ -570,6 +572,18 @@ links:
                       - origins:xp_points
 
                     more:
+                        string-fulkor_lib:plunging: {}
+                        string-fulkor_lib:constellation:
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                desc: "Constellation, C0 to C6."
+                                type: integer
+                                min: 0
+                                max: 6
+                                required: true
                         string-fulkor_lib:rider_input:
                             jump:
                                 desc: "Jump. true = holds it, false = doesn't. Default any."
@@ -5064,6 +5078,8 @@ links:
                       - fulkor_lib:at_memosprite_target
                       - fulkor_lib:modify_energy
                       - fulkor_lib:ride_memosprite
+                      - fulkor_lib:plunging_attack
+                      - fulkor_lib:modify_constellation
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -5218,6 +5234,48 @@ links:
                       - origins:revoke_advancement
 
                     more:
+                        string-fulkor_lib:plunging_attack:
+                            fall_speed:
+                                desc: "Blocks per tick. Default 1.5."
+                                type: number
+                                min: 0.2
+                                max: 4
+                                unspec: true
+                            aoe_radius:
+                                desc: "Landing AoE radius in blocks (a low plunge: half). Default 2.5."
+                                type: number
+                                min: 0
+                                max: 16
+                                unspec: true
+                            direct_damage:
+                                desc: "The direct hit on whoever is touched on the way down. Left out = no direct hit."
+                                link: fulkor_plunge_damage
+                                unspec: true
+                            landing_damage:
+                                desc: "The landing AoE hit (a low plunge: half). Left out = no AoE damage."
+                                link: fulkor_plunge_damage
+                                unspec: true
+                            start_action:
+                                desc: "Runs on the player when the plunge starts."
+                                link: entity_action
+                                unspec: true
+                            land_action:
+                                desc: "Runs on the player when a normal plunge lands."
+                                link: entity_action
+                                unspec: true
+                            low_land_action:
+                                desc: "Runs on the player when a low plunge lands. Default land_action."
+                                link: entity_action
+                                unspec: true
+                        string-fulkor_lib:modify_constellation:
+                            amount:
+                                desc: "Added (may be negative), or the new value with set. The result stays within 0 to 6."
+                                type: integer
+                                required: true
+                            operation:
+                                desc: "Default add."
+                                enum: [add, set]
+                                unspec: true
                         string-fulkor_lib:ride_memosprite:
                             memosprite:
                                 desc: "The memosprite's id; its file needs a ride block."
@@ -10740,7 +10798,7 @@ links:
                             link: genshin_element
                             unspec: true
                         categories:
-                            desc: "Which physical hits convert. Default both."
+                            desc: "Which physical hits convert. Default all three (catalyst plunges are never converted)."
                             link: fulkor_infusion_category_list
                             unspec: true
                         weapons:
@@ -15557,7 +15615,7 @@ links:
           - title: integer
             type: integer
     fulkor_infusion_category:
-        enum: [normal_attack, charged_attack]
+        enum: [normal_attack, charged_attack, plunging_attack]
     fulkor_hand:
         enum: [mainhand, offhand, either, both]
     fulkor_summon_position:
@@ -16599,6 +16657,29 @@ links:
             type: list
             vals:
               link: identifier
+    fulkor_plunge_damage:
+        type: object
+        desc: "The damage fields of genshin_damage without element, apply_element and category."
+        unspec: true
+        props:
+            amount:
+                desc: "Read on the player."
+                link: number_or_expression
+                required: true
+            gauge:
+                desc: "Element gauge applied, 0 to 10. Default 1."
+                type: number
+                min: 0
+                max: 10
+                unspec: true
+            scaling:
+                desc: "Fractions of the player's stats added to the amount (1.0 = 100%)."
+                link: genshin_scaling
+                unspec: true
+            bientity_action:
+                desc: "Runs after each landed hit; actor = the player, target = the one hit."
+                link: bientity_action
+                unspec: true
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
@@ -16610,7 +16691,7 @@ links:
     genshin_reaction:
         enum: [melt, vaporize, overloaded, electro_charged, superconduct, frozen, swirl, crystallize, shatter, burning, bloom, quicken, aggravate, spread, hyperbloom, burgeon]
     genshin_category:
-        enum: [none, normal_attack, charged_attack, skill, burst]
+        enum: [none, normal_attack, charged_attack, plunging_attack, skill, burst]
     genshin_stat:
         desc: "Energy Recharge also scales the energy gained through modify_energy: x(1 + value). Each action can turn this off."
         enum:
@@ -16622,6 +16703,7 @@ links:
           - damage_bonus
           - normal_attack_damage_bonus
           - charged_attack_damage_bonus
+          - plunging_attack_damage_bonus
           - skill_damage_bonus
           - burst_damage_bonus
           - pyro_damage_bonus
