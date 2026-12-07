@@ -4055,6 +4055,10 @@ links:
                             bientity_action:
                                 desc: Runs after the hit lands (actor = the user, target = the one hit).
                                 link: bientity_action
+                            invulnerability_frames:
+                                desc: "default: blocked by the target's invulnerability frames like any hit. ignore: lands even during the frames and leaves them as they were, so the next hit is not affected. ignore_default: lands even during the frames and then starts fresh frames like a normal hit. Reaction damage always ignores the frames."
+                                enum: [default, ignore, ignore_default]
+                                unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
                                 desc: Negative takes health away (creative and spectator players are skipped).
@@ -6105,6 +6109,10 @@ links:
                             bientity_action:
                                 desc: Runs after the hit lands (actor = the user, target = the one hit).
                                 link: bientity_action
+                            invulnerability_frames:
+                                desc: "default: blocked by the target's invulnerability frames like any hit. ignore: lands even during the frames and leaves them as they were, so the next hit is not affected. ignore_default: lands even during the frames and then starts fresh frames like a normal hit. Reaction damage always ignores the frames."
+                                enum: [default, ignore, ignore_default]
+                                unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
                                 desc: Negative takes health away (creative and spectator players are skipped).
