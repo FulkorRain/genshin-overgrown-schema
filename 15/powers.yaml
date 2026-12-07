@@ -16813,16 +16813,16 @@ links:
             link: expression
     genshin_scaling:
         type: object
-        desc: Fractions of the user's stats added to the amount (1.0 = 100%).
+        desc: "Fractions of the user's stats added to the amount (1.0 = 100%). Each value is a number or an expression, read on the user at the moment of the hit."
         props:
             atk:
-                type: number
+                link: number_or_expression
             def:
-                type: number
+                link: number_or_expression
             hp:
-                type: number
+                link: number_or_expression
             elemental_mastery:
-                type: number
+                link: number_or_expression
     conditions:
         desc: Determines conditions for this function to be applied. If multiple conditions are specified, all must pass.
         type: list
