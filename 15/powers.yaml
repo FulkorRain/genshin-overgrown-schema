@@ -5053,9 +5053,8 @@ links:
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
                       - fulkor_lib:genshin_shield
-                      - fulkor_lib:add_stat
-                      - fulkor_lib:remove_stat
-                      - fulkor_lib:set_stat
+                      - fulkor_lib:modify_attribute
+                      - fulkor_lib:apply_power
                       - fulkor_lib:send_event
                       - fulkor_lib:play_effect
                       - fulkor_lib:stop_effect
@@ -6134,51 +6133,55 @@ links:
                                 desc: An elemental shield takes 20% less damage from its element.
                                 link: genshin_element_none
                                 unspec: true
-                        string-fulkor_lib:add_stat:
-                            stat:
-                                link: genshin_stat
+                        string-fulkor_lib:modify_attribute:
+                            attribute:
+                                desc: "A bare name is a Fulkor stat (atk, em); any other attribute needs its namespace (minecraft:generic.movement_speed; minecraft:movement_speed also works)."
+                                link: fulkor_attribute_target
                                 required: true
+                            mode:
+                                desc: "add: one more stack of the buff. remove: takes stacks off a buff, oldest first (amount and duration are ignored). set: sets the attribute's base value, like /attribute base set; saved and never undone by itself. If the entity has no buff with that id on remove, a modifier with that id from anything else (an item, /attribute) is removed instead. Default add."
+                                enum: [add, remove, set]
+                                unspec: true
                             amount:
-                                desc: The change.
+                                desc: "Needed for add and set. add: the stack's amount (negative = a debuff). set: the new base value. Ignored by remove."
                                 link: number_or_expression
-                                required: true
+                                unspec: true
                             operation:
-                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount), base adds to the stat's base so percent bonuses multiply it too.
+                                desc: "flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount), base adds to the stat's base (Fulkor stats only). With remove: only the buff with this operation; left out = every buff with this id on this attribute. Default add: flat. Ignored by set."
                                 link: fulkor_stat_operation
-                                default: 0
+                                unspec: true
                             duration:
-                                desc: Ticks. 0 = permanent until removed by its id.
+                                desc: "Ticks each stack lasts; 0 = permanent (until removed or death). Timers pause while the entity is offline or unloaded; death ends every buff. add only. Default 0."
                                 type: integer
-                                default: 0
+                                min: 0
+                                unspec: true
                             id:
-                                desc: The same id again replaces that change instead of stacking.
+                                desc: "Names the buff. A buff is attribute + operation + id: atk flat and atk percent with the same id are two separate buffs, each with its own stacks and timer. Needed for add and remove; not for set."
                                 link: identifier
                                 unspec: true
-                        string-fulkor_lib:remove_stat:
-                            stat:
-                                link: genshin_stat
-                                required: true
-                            amount:
-                                desc: Leave out with only stat and id to remove that change instead.
-                                link: number_or_expression
-                            operation:
-                                desc: flat adds amount, percent adds amount times the base, multiply_total multiplies by (1 + amount), base adds to the stat's base so percent bonuses multiply it too.
-                                link: fulkor_stat_operation
-                                default: 0
-                            duration:
-                                desc: Ticks. 0 = permanent until removed by its id.
+                            stacks:
+                                desc: "add: the most stacks (1-40, default 1 = a new use replaces the old one); at the max the oldest stack is dropped for the new one. remove: how many stacks to remove, oldest first (with no operation, from each matching buff); left out = the whole buff."
                                 type: integer
-                                default: 0
-                            id:
-                                link: identifier
+                                min: 1
+                                max: 40
                                 unspec: true
-                        string-fulkor_lib:set_stat:
-                            stat:
-                                link: genshin_stat
+                            timer:
+                                desc: "individual: each stack runs out on its own. shared: every use resets all stacks to the longer of the time left and the new duration. add only. Default individual."
+                                enum: [individual, shared]
+                                unspec: true
+                        string-fulkor_lib:apply_power:
+                            power:
+                                desc: "The power to give."
+                                link: meta_power_id
                                 required: true
-                            value:
-                                desc: The new base value.
-                                link: number_or_expression
+                            duration:
+                                desc: "Ticks; 0 = until removed or death. Timers pause while offline or unloaded. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            id:
+                                desc: "Names this use and is the power's source, so revoke_power with that source (or revoke_all_powers) removes it early. The same id again keeps the longer of the time left and the new duration; with a different power, the old one is swapped out."
+                                link: identifier
                                 required: true
                         string-origins:nothing: {}
                         string-origins:and:
@@ -16680,6 +16683,17 @@ links:
                 desc: "Runs after each landed hit; actor = the player, target = the one hit."
                 link: bientity_action
                 unspec: true
+    fulkor_attribute_target:
+        helper:
+            title: Attribute
+            id: enums
+            list: attribute
+        unspec: true
+        or:
+          - title: Fulkor stat
+            link: genshin_stat
+          - title: attribute id
+            type: string
     genshin_element:
         enum: [pyro, hydro, electro, cryo, anemo, geo, dendro]
     genshin_element_physical:
