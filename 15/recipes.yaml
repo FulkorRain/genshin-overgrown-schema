@@ -14,11 +14,8 @@ links:
     item_values:
         enum:
           - $Fulkor Lib
-          - fulkor_lib:cryo_spear
-          - fulkor_lib:pyro_spear
-          - fulkor_lib:electro_spear
-          - fulkor_lib:hydro_spear
           - fulkor_lib:primogem
+          - fulkor_lib:wish
           - fulkor_lib:stella_fortuna
           - fulkor_lib:artifact_flower
           - fulkor_lib:artifact_plume

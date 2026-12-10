@@ -411,6 +411,8 @@ links:
                       - fulkor_lib:rider_input
                       - fulkor_lib:plunging
                       - fulkor_lib:constellation
+                      - fulkor_lib:currency
+                      - fulkor_lib:has_character
                       - $General Conditions
                       - origins:nothing
                       - origins:all_of
@@ -572,6 +574,25 @@ links:
                       - origins:xp_points
 
                     more:
+                        string-fulkor_lib:currency:
+                            currency:
+                                desc: "Which counter."
+                                enum: [primogem, wish]
+                                required: true
+                            comparison:
+                                desc: "Default >=."
+                                link: comparison
+                                unspec: true
+                            compare_to:
+                                type: integer
+                                min: 0
+                                max: 99999
+                                required: true
+                        string-fulkor_lib:has_character:
+                            character:
+                                desc: "The character (an origin id)."
+                                link: meta_origin_id
+                                required: true
                         string-fulkor_lib:plunging: {}
                         string-fulkor_lib:constellation:
                             comparison:
@@ -3544,6 +3565,7 @@ links:
                       - fulkor_lib:remove_hunt
                       - fulkor_lib:target_memosprite
                       - fulkor_lib:modify_energy
+                      - fulkor_lib:projectile_rain
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -3601,6 +3623,146 @@ links:
                       - origins:raycast_between
                       - origins:remove_from_set
                     more:
+                        string-fulkor_lib:projectile_rain:
+                            on:
+                                desc: "target = centers it on the target. Default self."
+                                enum: [self, target]
+                                unspec: true
+                            follow:
+                                desc: "The center moves with them. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            count:
+                                desc: "How many drop. Default 12."
+                                type: integer
+                                min: 1
+                                max: 200
+                                unspec: true
+                            interval:
+                                desc: "Ticks between drops. Default 3."
+                                type: integer
+                                min: 0
+                                max: 200
+                                unspec: true
+                            radius:
+                                desc: "Landing spots within this of the center. Default 5."
+                                type: number
+                                min: 0
+                                max: 32
+                                unspec: true
+                            height:
+                                desc: "Start height above the landing spot. Default 14."
+                                type: number
+                                min: 1
+                                max: 64
+                                unspec: true
+                            fall_speed:
+                                desc: "Blocks per tick. Default 1.5."
+                                type: number
+                                min: 0.05
+                                max: 8
+                                unspec: true
+                            slant:
+                                desc: "Degrees of tilt. Default 0."
+                                type: number
+                                min: 0
+                                max: 60
+                                unspec: true
+                            damage:
+                                desc: The caster's hit at each landing.
+                                type: object
+                                required: true
+                                props:
+                                    amount:
+                                        link: number_or_expression
+                                        required: true
+                                    scaling:
+                                        link: genshin_scaling
+                                        unspec: true
+                                    element:
+                                        link: genshin_element_physical
+                                        unspec: true
+                                    gauge:
+                                        desc: "0 = no element. Default 1."
+                                        type: number
+                                        min: 0
+                                        max: 10
+                                        unspec: true
+                                    category:
+                                        desc: "Default none."
+                                        link: genshin_category
+                                        unspec: true
+                            impact_radius:
+                                desc: "Hit radius of each landing. Default 2.5."
+                                type: number
+                                min: 0
+                                max: 16
+                                unspec: true
+                            max_hits:
+                                desc: "Per entity, whole rain. Default 1."
+                                type: integer
+                                min: 1
+                                max: 200
+                                unspec: true
+                            include_self:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            target_condition:
+                                desc: "Who can be hit."
+                                link: entity_condition
+                                unspec: true
+                            bientity_action:
+                                desc: "After each hit."
+                                link: bientity_action
+                                unspec: true
+                            impact_action:
+                                desc: "At each landing spot."
+                                link: entity_action
+                                unspec: true
+                            look:
+                                desc: How the falling things look; only clients draw it.
+                                type: object
+                                unspec: true
+                                props:
+                                    item:
+                                        desc: "The thing that falls."
+                                        link: item_stack
+                                        unspec: true
+                                    display:
+                                        desc: "Default none."
+                                        enum: [none, fixed, ground, gui, head, thirdperson_lefthand, thirdperson_righthand, firstperson_lefthand, firstperson_righthand]
+                                        unspec: true
+                                    rotation:
+                                        desc: "Three numbers. Default [0, 0, 45]."
+                                        type: list
+                                        vals:
+                                            type: number
+                                        unspec: true
+                                    scale:
+                                        desc: "0.05 to 16. Default 1."
+                                        type: number
+                                        min: 0.05
+                                        max: 16
+                                        unspec: true
+                                    glint:
+                                        enum: [true, false]
+                                        unspec: true
+                                    trail_particle:
+                                        desc: "Particle id or particle object."
+                                        link: particle_effect
+                                        unspec: true
+                                    impact_particle:
+                                        desc: "Particle id or particle object."
+                                        link: particle_effect
+                                        unspec: true
+                                    impact_sound:
+                                        link: meta_sound_event
+                                        unspec: true
+                                    impact_effect:
+                                        desc: "Effekseer effect id."
+                                        type: string
+                                        unspec: true
                         string-origins:cast_spell:
                             spell:
                                 desc: "Must be an active spell."
@@ -3640,6 +3802,10 @@ links:
                             on:
                                 desc: "Bi-entity only: whose energy changes. Default target."
                                 link: fulkor_on
+                                unspec: true
+                            receivers:
+                                desc: "Teams (experimental): team = benched characters get energy too (instant: the full amount, particles: 20% each, decided when the particle arrives), active = only the character on field. No effect without a team. Default team."
+                                enum: [team, active]
                                 unspec: true
                         string-origins:both:
                             action:
@@ -4058,6 +4224,10 @@ links:
                             invulnerability_frames:
                                 desc: "default: blocked by the target's invulnerability frames like any hit. ignore: lands even during the frames and leaves them as they were, so the next hit is not affected. ignore_default: lands even during the frames and then starts fresh frames like a normal hit. Reaction damage always ignores the frames."
                                 enum: [default, ignore, ignore_default]
+                                unspec: true
+                            stats_from:
+                                desc: "Teams (experimental): for a hit from a BENCHED character's power. owner = that character's own stats (its bench stats) and, without element, its element; active = the on-field character's stats and element. No effect without a team or for the on-field character's own powers. Default owner."
+                                enum: [owner, active]
                                 unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
@@ -5083,6 +5253,12 @@ links:
                       - fulkor_lib:ride_memosprite
                       - fulkor_lib:plunging_attack
                       - fulkor_lib:modify_constellation
+                      - fulkor_lib:lock_team_swap
+                      - fulkor_lib:replace_held
+                      - fulkor_lib:projectile_rain
+                      - fulkor_lib:modify_currency
+                      - fulkor_lib:unlock_character
+                      - fulkor_lib:lock_character
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -5237,6 +5413,192 @@ links:
                       - origins:revoke_advancement
 
                     more:
+                        string-fulkor_lib:lock_team_swap:
+                            ticks:
+                                desc: "How long team swapping is locked. A lock can only make the current one longer, never shorter."
+                                link: number_or_expression
+                                required: true
+                        string-fulkor_lib:replace_held:
+                            id:
+                                desc: "Names this replacement."
+                                link: identifier
+                                required: true
+                            weapon:
+                                desc: "The weapon (fulkor_lib/weapon id) to put in the hand. Give weapon or item."
+                                link: identifier
+                                unspec: true
+                            item:
+                                desc: "Any item instead. Give weapon or item."
+                                link: item_stack
+                                unspec: true
+                            duration:
+                                desc: "Ticks; 0 = until ended. Default 0."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            toggle:
+                                desc: "true = running it while this id is active ends it instead. Default false."
+                                enum: [true, false]
+                                unspec: true
+                        string-fulkor_lib:projectile_rain:
+                            follow:
+                                desc: "The center moves with them. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            count:
+                                desc: "How many drop. Default 12."
+                                type: integer
+                                min: 1
+                                max: 200
+                                unspec: true
+                            interval:
+                                desc: "Ticks between drops. Default 3."
+                                type: integer
+                                min: 0
+                                max: 200
+                                unspec: true
+                            radius:
+                                desc: "Landing spots within this of the center. Default 5."
+                                type: number
+                                min: 0
+                                max: 32
+                                unspec: true
+                            height:
+                                desc: "Start height above the landing spot. Default 14."
+                                type: number
+                                min: 1
+                                max: 64
+                                unspec: true
+                            fall_speed:
+                                desc: "Blocks per tick. Default 1.5."
+                                type: number
+                                min: 0.05
+                                max: 8
+                                unspec: true
+                            slant:
+                                desc: "Degrees of tilt. Default 0."
+                                type: number
+                                min: 0
+                                max: 60
+                                unspec: true
+                            damage:
+                                desc: The caster's hit at each landing.
+                                type: object
+                                required: true
+                                props:
+                                    amount:
+                                        link: number_or_expression
+                                        required: true
+                                    scaling:
+                                        link: genshin_scaling
+                                        unspec: true
+                                    element:
+                                        link: genshin_element_physical
+                                        unspec: true
+                                    gauge:
+                                        desc: "0 = no element. Default 1."
+                                        type: number
+                                        min: 0
+                                        max: 10
+                                        unspec: true
+                                    category:
+                                        desc: "Default none."
+                                        link: genshin_category
+                                        unspec: true
+                            impact_radius:
+                                desc: "Hit radius of each landing. Default 2.5."
+                                type: number
+                                min: 0
+                                max: 16
+                                unspec: true
+                            max_hits:
+                                desc: "Per entity, whole rain. Default 1."
+                                type: integer
+                                min: 1
+                                max: 200
+                                unspec: true
+                            include_self:
+                                desc: "Default false."
+                                enum: [true, false]
+                                unspec: true
+                            target_condition:
+                                desc: "Who can be hit."
+                                link: entity_condition
+                                unspec: true
+                            bientity_action:
+                                desc: "After each hit."
+                                link: bientity_action
+                                unspec: true
+                            impact_action:
+                                desc: "At each landing spot."
+                                link: entity_action
+                                unspec: true
+                            look:
+                                desc: How the falling things look; only clients draw it.
+                                type: object
+                                unspec: true
+                                props:
+                                    item:
+                                        desc: "The thing that falls."
+                                        link: item_stack
+                                        unspec: true
+                                    display:
+                                        desc: "Default none."
+                                        enum: [none, fixed, ground, gui, head, thirdperson_lefthand, thirdperson_righthand, firstperson_lefthand, firstperson_righthand]
+                                        unspec: true
+                                    rotation:
+                                        desc: "Three numbers. Default [0, 0, 45]."
+                                        type: list
+                                        vals:
+                                            type: number
+                                        unspec: true
+                                    scale:
+                                        desc: "0.05 to 16. Default 1."
+                                        type: number
+                                        min: 0.05
+                                        max: 16
+                                        unspec: true
+                                    glint:
+                                        enum: [true, false]
+                                        unspec: true
+                                    trail_particle:
+                                        desc: "Particle id or particle object."
+                                        link: particle_effect
+                                        unspec: true
+                                    impact_particle:
+                                        desc: "Particle id or particle object."
+                                        link: particle_effect
+                                        unspec: true
+                                    impact_sound:
+                                        link: meta_sound_event
+                                        unspec: true
+                                    impact_effect:
+                                        desc: "Effekseer effect id."
+                                        type: string
+                                        unspec: true
+                        string-fulkor_lib:modify_currency:
+                            currency:
+                                desc: "Which counter."
+                                enum: [primogem, wish]
+                                required: true
+                            amount:
+                                desc: "Negative takes away."
+                                link: number_or_expression
+                                required: true
+                            operation:
+                                desc: "Default add."
+                                enum: [add, set]
+                                unspec: true
+                        string-fulkor_lib:unlock_character:
+                            character:
+                                desc: "The character (an origin id)."
+                                link: meta_origin_id
+                                required: true
+                        string-fulkor_lib:lock_character:
+                            character:
+                                desc: "The character (an origin id)."
+                                link: meta_origin_id
+                                required: true
                         string-fulkor_lib:plunging_attack:
                             fall_speed:
                                 desc: "Blocks per tick. Default 1.5."
@@ -5744,6 +6106,10 @@ links:
                                 desc: "Gains x (1 + the receiver's Energy Recharge stat). Default true."
                                 enum: [true, false]
                                 unspec: true
+                            receivers:
+                                desc: "Teams (experimental): team = benched characters get energy too (instant: the full amount, particles: 20% each, decided when the particle arrives), active = only the character on field. No effect without a team. Default team."
+                                enum: [team, active]
+                                unspec: true
                         string-origins:end_possession: {}
                         string-origins:store_data:
                             storage:
@@ -6113,6 +6479,10 @@ links:
                                 desc: "default: blocked by the target's invulnerability frames like any hit. ignore: lands even during the frames and leaves them as they were, so the next hit is not affected. ignore_default: lands even during the frames and then starts fresh frames like a normal hit. Reaction damage always ignores the frames."
                                 enum: [default, ignore, ignore_default]
                                 unspec: true
+                            stats_from:
+                                desc: "Teams (experimental): for a hit from a BENCHED character's power. owner = that character's own stats (its bench stats) and, without element, its element; active = the on-field character's stats and element. No effect without a team or for the on-field character's own powers. Default owner."
+                                enum: [owner, active]
+                                unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
                                 desc: Negative takes health away (creative and spectator players are skipped).
@@ -6177,6 +6547,10 @@ links:
                                 desc: "individual: each stack runs out on its own. shared: every use resets all stacks to the longer of the time left and the new duration. add only. Default individual."
                                 enum: [individual, shared]
                                 unspec: true
+                            scope:
+                                desc: "Teams (experimental): personal = the buff belongs to the character whose power gave it (its origin power, weapon or artifact set; unknown = the on-field one): it only counts while that character is on field, its timer keeps running on the bench. team = it counts for whoever is on field. others = every character except the one that gave it (nothing without a team). On another player (party buffs) it is read on THEIR team. Players without a team: personal / team work as normal buffs. Default personal. (modify_attribute: only used by mode add.)"
+                                enum: [personal, team, others]
+                                unspec: true
                         string-fulkor_lib:apply_power:
                             power:
                                 desc: "The power to give."
@@ -6191,6 +6565,10 @@ links:
                                 desc: "Names this use and is the power's source, so revoke_power with that source (or revoke_all_powers) removes it early. The same id again keeps the longer of the time left and the new duration; with a different power, the old one is swapped out."
                                 link: identifier
                                 required: true
+                            scope:
+                                desc: "Teams (experimental): personal = the buff belongs to the character whose power gave it (its origin power, weapon or artifact set; unknown = the on-field one): it only counts while that character is on field, its timer keeps running on the bench. team = it counts for whoever is on field. others = every character except the one that gave it (nothing without a team). On another player (party buffs) it is read on THEIR team. Players without a team: personal / team work as normal buffs. Default personal. (modify_attribute: only used by mode add.)"
+                                enum: [personal, team, others]
+                                unspec: true
                         string-origins:nothing: {}
                         string-origins:and:
                             actions:
@@ -9361,6 +9739,8 @@ links:
           - fulkor_lib:action_on_nearby_ability
           - fulkor_lib:screen_color
           - fulkor_lib:sound_filter
+          - fulkor_lib:disable_attack
+          - fulkor_lib:element_immunity
           - $Regular Types
           - origins:nothing
           - origins:simple
@@ -9650,6 +10030,34 @@ links:
                 hooks: [fix_cond]
                 extend: meta_power_type
                 more:
+                    string-fulkor_lib:disable_attack:
+                        hide_swing:
+                            desc: "true = the arm doesn't swing either. Default false."
+                            enum: [true, false]
+                            unspec: true
+                        allow_block_breaking:
+                            desc: "false = left click doesn't mine blocks either. Default true."
+                            enum: [true, false]
+                            unspec: true
+                        block_use:
+                            desc: "Right-click item use from that hand is refused (bows, crossbows, shields, tridents, food, potions, placing blocks). Default none."
+                            enum: [none, mainhand, offhand, both]
+                            unspec: true
+                        allow_use:
+                            desc: "Items that can still be used from a blocked hand."
+                            link: ingredient
+                            unspec: true
+                    string-fulkor_lib:element_immunity:
+                        elements:
+                            desc: "The elements (no physical)."
+                            type: list
+                            vals:
+                                link: genshin_element
+                            required: true
+                        immunity:
+                            desc: "aura: they never stay on you as an aura (hits still deal damage and react with an aura you have; Frozen / Quicken / Burning leave nothing of an immune element). full: hits and reaction damage of those elements do nothing at all. Only Genshin elemental hits count."
+                            enum: [aura, full]
+                            required: true
                     string-fulkor_lib:screen_color:
                         keep:
                             desc: "The colors that stay. Default [\"#FF0000\"]. [] = plain black and white. Each entry is a color or an object."
@@ -10909,6 +11317,10 @@ links:
                         weapon:
                             desc: The character can only use and hit with weapons of this type.
                             link: fulkor_weapon_type
+                            unspec: true
+                        rarity:
+                            desc: "Teams: default = always free in the team picker; 4 / 5 stars = locked until the player owns the character. Default default."
+                            enum: [default, 4, 5]
                             unspec: true
                     string-fulkor_lib:action_when_healed:
                         entity_action:
@@ -15011,6 +15423,10 @@ links:
                 link: genshin_hud
                 unspec: true
                 gap: before
+            field:
+                desc: "Teams (experimental): when this power works for a team character. on_field: only while that character is the active one (default for character powers). off_field: only while it is benched. dual_field: always (the default for powers given by a weapon or an artifact set). A multiple's sub-powers use the multiple's value unless they set their own; genshin_info is always on_field."
+                enum: [on_field, off_field, dual_field]
+                unspec: true
             fabric:load_conditions:
                 desc: Checks for the following namespaces or mods to be loaded and loads the power if true.
                 gap: before
@@ -15687,7 +16103,7 @@ links:
     fulkor_memosprite_slot:
         enum: [skill_1, skill_2, skill_3, on_summon, on_resummon, on_target, general_power]
     fulkor_dismiss_reason:
-        enum: [timeout, killed, replaced, dismissed, memomaster_died, memomaster_left, unloaded]
+        enum: [timeout, killed, replaced, dismissed, memomaster_died, memomaster_left, unloaded, swapped_out, left_team]
     fulkor_memosprite_event:
         enum: [summoned, dismissed, hit, kill, skill_use]
     fulkor_memosprite_slot_or_list:
