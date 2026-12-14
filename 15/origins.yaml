@@ -6,7 +6,8 @@ props:
         type: string
     name_scroll_speed:
         desc: Speed a long name marquees at.
-        type: integer
+        type: number
+        default: 1
     description:
         desc: The lore shown when selecting.
         type: string
@@ -76,6 +77,37 @@ props:
         href: https://0vergrown.github.io/Handbook/docs/datapack/origins/overview/#capping-an-origin
         type: integer
         min: -1
+    custom_gui:
+        desc: A custom look for the origin screen. Either a theme (a folder of textures, e.g. "my_pack:textures/gui/origin_theme") or the textures set one by one.
+        or:
+          - title: theme
+            aliases: [string]
+            type: string
+          - title: custom
+            aliases: [object]
+            type: object
+            props:
+                background:
+                    desc: A background image (a path ending in .png) or a theme folder.
+                    type: string
+                border:
+                    desc: The border image (path ending in .png).
+                    type: string
+                name_plate:
+                    desc: The name plate image (path ending in .png).
+                    aliases: [nameplate]
+                    type: string
+                scroll_bar:
+                    desc: The scroll bar image (path ending in .png).
+                    aliases: [scrollbar]
+                    type: string
+                impact:
+                    desc: The image used for the impact icons (path ending in .png).
+                    type: string
+                impact_name:
+                    desc: Text shown instead of the impact's name (none / low / medium / high).
+                    id: powers
+                    link: text_component
 links:
     identifier:
         type: string
