@@ -12124,6 +12124,10 @@ links:
                             desc: "Teams: default = always free in the team picker; 4 / 5 stars = locked until the player owns the character. Default default."
                             enum: [default, 4, 5]
                             unspec: true
+                        portrait:
+                            desc: "Picture for the team screens instead of the item icon: a texture under textures/gui/ (no .png), e.g. my_pack:portraits/hu_tao. Optional: textures/gui/genshin/<character>/portrait.png is used automatically."
+                            type: string
+                            unspec: true
                     string-fulkor_lib:action_when_healed:
                         entity_action:
                             desc: Runs on the holder.
