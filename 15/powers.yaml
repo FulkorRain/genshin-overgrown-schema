@@ -3763,6 +3763,7 @@ links:
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
+                      - fulkor_lib:set_health
                       - fulkor_lib:genshin_shield
                       - fulkor_lib:send_event
                       - fulkor_lib:play_effect
@@ -4475,6 +4476,18 @@ links:
                                     link: expression
                             scaling:
                                 link: genshin_scaling
+                                unspec: true
+                        string-fulkor_lib:set_health:
+                            amount:
+                                desc: "The health to set, read on the entity whose health changes (bi-entity: the target). Sets health to an exact value (clamped to max health). Not a heal and not a hit: no armor, shields, Healing Bonus, scaling, healing events or numbers. Bi-entity: sets the target's health. Creative / spectator players are never lowered."
+                                required: true
+                                or:
+                                  - type: number
+                                  - title: expression
+                                    link: expression
+                            can_kill:
+                                desc: "false: never below 0.5 (half a heart); true: 0 or less kills. Default false."
+                                enum: [true, false]
                                 unspec: true
                         string-fulkor_lib:genshin_shield:
                             amount:
@@ -5555,6 +5568,7 @@ links:
                       - $Fulkor Lib
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
+                      - fulkor_lib:set_health
                       - fulkor_lib:genshin_shield
                       - fulkor_lib:modify_attribute
                       - fulkor_lib:apply_power
@@ -6899,6 +6913,18 @@ links:
                                     link: expression
                             scaling:
                                 link: genshin_scaling
+                                unspec: true
+                        string-fulkor_lib:set_health:
+                            amount:
+                                desc: "The health to set, read on the entity whose health changes (bi-entity: the target). Sets health to an exact value (clamped to max health). Not a heal and not a hit: no armor, shields, Healing Bonus, scaling, healing events or numbers. Bi-entity: sets the target's health. Creative / spectator players are never lowered."
+                                required: true
+                                or:
+                                  - type: number
+                                  - title: expression
+                                    link: expression
+                            can_kill:
+                                desc: "false: never below 0.5 (half a heart); true: 0 or less kills. Default false."
+                                enum: [true, false]
                                 unspec: true
                         string-fulkor_lib:genshin_shield:
                             amount:
@@ -16933,6 +16959,10 @@ links:
                 link: genshin_hud
                 unspec: true
                 gap: before
+            show_off_field:
+                desc: "Teams (experimental): also show this power's hud_render bar under its character's name in the team HUD while the character is off field (max 2 per character, the first by hud_render order). Only does something with a hud_render bar (resources, cooldown powers). Sub-powers of apoli:multiple use the multiple's unless they set their own."
+                enum: [true, false]
+                unspec: true
             field:
                 desc: "Teams (experimental): when this power works for a team character. on_field: only while that character is the active one (default for character powers). off_field: only while it is benched. dual_field: always (the default for powers given by a weapon or an artifact set). A multiple's sub-powers use the multiple's value unless they set their own; genshin_info is always on_field."
                 enum: [on_field, off_field, dual_field]
