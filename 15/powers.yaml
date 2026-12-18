@@ -19,6 +19,7 @@ links:
                       - fulkor_lib:hunted
                       - fulkor_lib:ally_memosprite
                       - fulkor_lib:memosprite_target
+                      - fulkor_lib:in_field
                       - $General Conditions
                       - origins:nothing
                       - origins:all_of
@@ -157,6 +158,21 @@ links:
                                 desc: Added to the value being compared with (compare_to or the other entity's impact).
                                 type: number
                                 default: 0
+                        string-fulkor_lib:in_field:
+                            id:
+                                desc: "Only fields with this id."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "Only fields with this category."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
                         string-fulkor_lib:ally_memosprite:
                             include_party:
                                 desc: "Also memosprites of the actor's party members. Default false."
@@ -466,6 +482,8 @@ links:
                       - fulkor_lib:constellation
                       - fulkor_lib:currency
                       - fulkor_lib:has_character
+                      - fulkor_lib:in_field
+                      - fulkor_lib:field_owner
                       - $General Conditions
                       - origins:nothing
                       - origins:all_of
@@ -629,6 +647,36 @@ links:
                       - origins:xp_points
 
                     more:
+                        string-fulkor_lib:in_field:
+                            id:
+                                desc: "Only fields with this id."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "Only fields with this category."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
+                        string-fulkor_lib:field_owner:
+                            id:
+                                desc: "Only fields with this id."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "Only fields with this category."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
                         string-fulkor_lib:currency:
                             currency:
                                 desc: "Which counter."
@@ -3780,6 +3828,8 @@ links:
                       - fulkor_lib:target_memosprite
                       - fulkor_lib:modify_energy
                       - fulkor_lib:projectile_rain
+                      - fulkor_lib:cast_field
+                      - fulkor_lib:remove_field
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -3850,6 +3900,170 @@ links:
                             swing_hand:
                                 desc: "Play the arm swing. Default true."
                                 enum: [true, false]
+                                unspec: true
+                        string-fulkor_lib:cast_field:
+                            id:
+                                desc: "Names the field (any text). Needed for max_count and stack."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "A category (e.g. buffing, debuffing, damaging)."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
+                            max_count:
+                                desc: "Per owner + id; 0 = no limit. Past it the oldest goes; at the limit the oldest is recast in place. Default 0."
+                                type: integer
+                                min: 0
+                                max: 64
+                                unspec: true
+                            shape:
+                                desc: "Like area_of_effect's (plus cylinder). Default sphere."
+                                enum: [sphere, cube, cylinder, sphere_hollow, cube_hollow, cylinder_hollow]
+                                unspec: true
+                            radius:
+                                desc: "Like area_of_effect's radius: reach each way per axis; y = half the height. A number or a vector (each 0.1-64). Default 3."
+                                unspec: true
+                                or:
+                                  - type: number
+                                  - title: vector
+                                    link: vector
+                            hollow_thickness:
+                                desc: "Hollow shapes: shell thickness (0.05-64). Default 1."
+                                type: number
+                                min: 0.05
+                                max: 64
+                                unspec: true
+                            offset:
+                                desc: "Moves the centre from where it was cast. Default 0, 0, 0."
+                                unspec: true
+                                or:
+                                  - type: number
+                                  - title: vector
+                                    link: vector
+                            on:
+                                desc: "Where it goes (self = actor). Default self."
+                                enum: [self, actor, target]
+                                unspec: true
+                            owner:
+                                desc: "Who owns it (actor of its actions, counts for remove_field / field_owner / max_count, ends with them). E.g. action_on_event + bow_charged_impact: owner target (the wielder), on self (the impact marker). Default self."
+                                enum: [self, actor, target]
+                                unspec: true
+                            duration:
+                                desc: "Ticks; 0 = until removed. Default 100."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            follow:
+                                desc: "Moves with the entity it was cast at. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            include_owner:
+                                desc: "false = the owner is never a target. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            target_condition:
+                                desc: "Who counts as inside."
+                                link: entity_condition
+                                unspec: true
+                            bientity_condition:
+                                desc: "Owner (actor) + entity (target): who counts as inside."
+                                link: bientity_condition
+                                unspec: true
+                            entry_action:
+                                desc: "Someone comes inside."
+                                link: bientity_action
+                                unspec: true
+                            leaving_action:
+                                desc: "Someone leaves (walks out, dies, logs out, changes dimension, field ends)."
+                                link: bientity_action
+                                unspec: true
+                            field_action:
+                                desc: "On everyone inside every ticks."
+                                link: bientity_action
+                                unspec: true
+                            ticks:
+                                desc: "How often field_action runs. Default 20."
+                                type: integer
+                                min: 1
+                                max: 72000
+                                unspec: true
+                            max_targets:
+                                desc: "field_action only on this many; 0 = everyone. Default 0."
+                                type: integer
+                                min: 0
+                                max: 1024
+                                unspec: true
+                            targeting:
+                                desc: "With max_targets: which ones (distance to the centre); none = first found. Default none."
+                                enum: [none, nearest, farthest, random]
+                                unspec: true
+                            stack:
+                                desc: "false: same-id fields act on one entity once per tick. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            stack_entry_leaving:
+                                desc: "With stack false: entry / leaving also once per id (one entry when the first takes them in, one leaving when the last lets go). Default false."
+                                enum: [true, false]
+                                unspec: true
+                            tick_action:
+                                desc: "Block action once at the centre every tick_interval (particles, sounds), anyone inside or not."
+                                link: block_action
+                                unspec: true
+                            tick_interval:
+                                desc: "Default 20."
+                                type: integer
+                                min: 1
+                                max: 72000
+                                unspec: true
+                            cast_block_action:
+                                desc: "Once at the centre when cast."
+                                link: block_action
+                                unspec: true
+                            end_block_action:
+                                desc: "Once at the centre when it ends."
+                                link: block_action
+                                unspec: true
+                            cast_entity_action:
+                                desc: "Once on the owner when cast."
+                                link: entity_action
+                                unspec: true
+                            end_entity_action:
+                                desc: "Once on the owner when it ends."
+                                link: entity_action
+                                unspec: true
+                        string-fulkor_lib:remove_field:
+                            id:
+                                desc: "Only fields with this id."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "Only fields with this category."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
+                            removal_order:
+                                desc: "Default oldest."
+                                enum: [oldest, newest]
+                                unspec: true
+                            amount:
+                                desc: "0 = all. Default 1."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            on:
+                                desc: "Whose fields (target or the actor). Default target."
+                                enum: [self, actor, target]
                                 unspec: true
                         string-fulkor_lib:projectile_rain:
                             on:
@@ -4025,6 +4239,18 @@ links:
                             element:
                                 desc: "Particles only. White restores 100%, the receiver's own element 120%, another element 60%. Default the receiver's element (white if none)."
                                 link: fulkor_energy_element
+                                unspec: true
+                            delay:
+                                desc: "Only for mode particles: how many ticks the particles wait where they appeared before they start flying to the receiver (20 = 1 second). 0 = they fly right away. Default 20."
+                                type: integer
+                                min: 0
+                                max: 1200
+                                unspec: true
+                            speed:
+                                desc: "Only for mode particles: how fast they fly to the receiver. 1 = the flight takes half a second, 2 = twice as fast, 0.5 = half as fast. The distance doesn't change the time. Default 1."
+                                type: number
+                                min: 0.05
+                                max: 10
                                 unspec: true
                             scale_with_energy_recharge:
                                 desc: "Gains x (1 + the receiver's Energy Recharge stat). Default true."
@@ -5602,6 +5828,8 @@ links:
                       - fulkor_lib:modify_currency
                       - fulkor_lib:unlock_character
                       - fulkor_lib:lock_character
+                      - fulkor_lib:cast_field
+                      - fulkor_lib:remove_field
                       - $Meta Actions
                       - origins:nothing
                       - origins:and
@@ -5770,6 +5998,158 @@ links:
                             swing_hand:
                                 desc: "Play the arm swing. Default true."
                                 enum: [true, false]
+                                unspec: true
+                        string-fulkor_lib:cast_field:
+                            id:
+                                desc: "Names the field (any text). Needed for max_count and stack."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "A category (e.g. buffing, debuffing, damaging)."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
+                            max_count:
+                                desc: "Per owner + id; 0 = no limit. Past it the oldest goes; at the limit the oldest is recast in place. Default 0."
+                                type: integer
+                                min: 0
+                                max: 64
+                                unspec: true
+                            shape:
+                                desc: "Like area_of_effect's (plus cylinder). Default sphere."
+                                enum: [sphere, cube, cylinder, sphere_hollow, cube_hollow, cylinder_hollow]
+                                unspec: true
+                            radius:
+                                desc: "Like area_of_effect's radius: reach each way per axis; y = half the height. A number or a vector (each 0.1-64). Default 3."
+                                unspec: true
+                                or:
+                                  - type: number
+                                  - title: vector
+                                    link: vector
+                            hollow_thickness:
+                                desc: "Hollow shapes: shell thickness (0.05-64). Default 1."
+                                type: number
+                                min: 0.05
+                                max: 64
+                                unspec: true
+                            offset:
+                                desc: "Moves the centre from where it was cast. Default 0, 0, 0."
+                                unspec: true
+                                or:
+                                  - type: number
+                                  - title: vector
+                                    link: vector
+                            duration:
+                                desc: "Ticks; 0 = until removed. Default 100."
+                                type: integer
+                                min: 0
+                                unspec: true
+                            follow:
+                                desc: "Moves with the entity it was cast at. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            include_owner:
+                                desc: "false = the owner is never a target. Default true."
+                                enum: [true, false]
+                                unspec: true
+                            target_condition:
+                                desc: "Who counts as inside."
+                                link: entity_condition
+                                unspec: true
+                            bientity_condition:
+                                desc: "Owner (actor) + entity (target): who counts as inside."
+                                link: bientity_condition
+                                unspec: true
+                            entry_action:
+                                desc: "Someone comes inside."
+                                link: bientity_action
+                                unspec: true
+                            leaving_action:
+                                desc: "Someone leaves (walks out, dies, logs out, changes dimension, field ends)."
+                                link: bientity_action
+                                unspec: true
+                            field_action:
+                                desc: "On everyone inside every ticks."
+                                link: bientity_action
+                                unspec: true
+                            ticks:
+                                desc: "How often field_action runs. Default 20."
+                                type: integer
+                                min: 1
+                                max: 72000
+                                unspec: true
+                            max_targets:
+                                desc: "field_action only on this many; 0 = everyone. Default 0."
+                                type: integer
+                                min: 0
+                                max: 1024
+                                unspec: true
+                            targeting:
+                                desc: "With max_targets: which ones (distance to the centre); none = first found. Default none."
+                                enum: [none, nearest, farthest, random]
+                                unspec: true
+                            stack:
+                                desc: "false: same-id fields act on one entity once per tick. Default false."
+                                enum: [true, false]
+                                unspec: true
+                            stack_entry_leaving:
+                                desc: "With stack false: entry / leaving also once per id (one entry when the first takes them in, one leaving when the last lets go). Default false."
+                                enum: [true, false]
+                                unspec: true
+                            tick_action:
+                                desc: "Block action once at the centre every tick_interval (particles, sounds), anyone inside or not."
+                                link: block_action
+                                unspec: true
+                            tick_interval:
+                                desc: "Default 20."
+                                type: integer
+                                min: 1
+                                max: 72000
+                                unspec: true
+                            cast_block_action:
+                                desc: "Once at the centre when cast."
+                                link: block_action
+                                unspec: true
+                            end_block_action:
+                                desc: "Once at the centre when it ends."
+                                link: block_action
+                                unspec: true
+                            cast_entity_action:
+                                desc: "Once on the owner when cast."
+                                link: entity_action
+                                unspec: true
+                            end_entity_action:
+                                desc: "Once on the owner when it ends."
+                                link: entity_action
+                                unspec: true
+                        string-fulkor_lib:remove_field:
+                            id:
+                                desc: "Only fields with this id."
+                                type: string
+                                unspec: true
+                            category:
+                                desc: "Only fields with this category."
+                                type: string
+                                unspec: true
+                            categories:
+                                desc: "Several categories (like effect_immunity's effect / effects)."
+                                type: list
+                                vals:
+                                    type: string
+                                unspec: true
+                            removal_order:
+                                desc: "Default oldest."
+                                enum: [oldest, newest]
+                                unspec: true
+                            amount:
+                                desc: "0 = all. Default 1."
+                                type: integer
+                                min: 0
                                 unspec: true
                         string-fulkor_lib:lock_team_swap:
                             ticks:
@@ -6510,6 +6890,18 @@ links:
                             element:
                                 desc: "Particles only. White restores 100%, the receiver's own element 120%, another element 60%. Default the receiver's element (white if none)."
                                 link: fulkor_energy_element
+                                unspec: true
+                            delay:
+                                desc: "Only for mode particles: how many ticks the particles wait where they appeared before they start flying to the receiver (20 = 1 second). 0 = they fly right away. Default 20."
+                                type: integer
+                                min: 0
+                                max: 1200
+                                unspec: true
+                            speed:
+                                desc: "Only for mode particles: how fast they fly to the receiver. 1 = the flight takes half a second, 2 = twice as fast, 0.5 = half as fast. The distance doesn't change the time. Default 1."
+                                type: number
+                                min: 0.05
+                                max: 10
                                 unspec: true
                             scale_with_energy_recharge:
                                 desc: "Gains x (1 + the receiver's Energy Recharge stat). Default true."
