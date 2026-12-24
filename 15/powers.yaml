@@ -15,6 +15,9 @@ links:
                     enum:
                       - $Fulkor Lib
                       - fulkor_lib:affected_aura
+                      - fulkor_lib:in_team
+                      - fulkor_lib:bond_of_life
+                      - fulkor_lib:pneuma_ousia
                       - fulkor_lib:same_party
                       - fulkor_lib:hunted
                       - fulkor_lib:ally_memosprite
@@ -193,6 +196,79 @@ links:
                                 desc: "The actor and the target are in the same party (optionally of that type)."
                                 type: string
                                 unspec: true
+                        string-fulkor_lib:bond_of_life:
+                            comparison:
+                                desc: "How the Bond of Life (health, 0 = none) is compared."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "The amount to compare with. Default 0 (> 0 = has one)."
+                                type: number
+                                default: 0
+                        string-fulkor_lib:pneuma_ousia:
+                            energy:
+                                desc: "Arkhe energy: pneuma or ousia. Leave out = either."
+                                enum: [pneuma, ousia]
+                                unspec: true
+                            state:
+                                desc: "active (default) = has it right now; removed = neutralized and waiting to come back; any = either."
+                                enum: [active, removed, any]
+                                unspec: true
+                        string-fulkor_lib:in_team:
+                            character:
+                                desc: "Origin id(s) of the character to look for. Leave out = any character."
+                                or:
+                                  - type: string
+                                  - type: list
+                                    vals:
+                                        type: string
+                                unspec: true
+                            slot:
+                                desc: "Team slot(s), 1 to 4. Leave out = every slot."
+                                or:
+                                  - type: integer
+                                    min: 1
+                                    max: 4
+                                  - type: list
+                                    vals:
+                                        type: integer
+                                        min: 1
+                                        max: 4
+                                unspec: true
+                            field:
+                                desc: "any (default), on_field (only the active character) or off_field (only benched ones)."
+                                enum: [any, on_field, off_field]
+                                unspec: true
+                            element:
+                                desc: "From each character's genshin_info: one element or a list. Leave out = any."
+                                link: genshin_element_or_list
+                                unspec: true
+                            weapon:
+                                desc: "From each character's genshin_info: sword, claymore, polearm, catalyst or bow (or a list). Leave out = any."
+                                or:
+                                  - enum: [sword, claymore, polearm, catalyst, bow]
+                                  - type: list
+                                    vals:
+                                        enum: [sword, claymore, polearm, catalyst, bow]
+                                unspec: true
+                            team_group:
+                                desc: "From each character's genshin_info team_group: in one of these groups. One name or a list. Leave out = any."
+                                or:
+                                  - type: string
+                                  - type: list
+                                    vals:
+                                        type: string
+                                unspec: true
+                            comparison:
+                                desc: "How the number of matching team slots is compared with compare_to."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "How many matching slots (0-4). Default 1. Players with a team only; no team = 0. Empty slots never match."
+                                type: integer
+                                min: 0
+                                max: 4
+                                default: 1
                         string-fulkor_lib:affected_aura:
                             element:
                                 desc: Left out = any aura.
@@ -467,6 +543,9 @@ links:
                       - $Fulkor Lib
                       - fulkor_lib:genshin_info
                       - fulkor_lib:affected_aura
+                      - fulkor_lib:in_team
+                      - fulkor_lib:bond_of_life
+                      - fulkor_lib:pneuma_ousia
                       - fulkor_lib:in_domain
                       - fulkor_lib:artifact_set
                       - fulkor_lib:in_party
@@ -481,6 +560,11 @@ links:
                       - fulkor_lib:has_memosprite_target
                       - fulkor_lib:weapon_refinement
                       - fulkor_lib:energy
+                      - fulkor_lib:moonsign
+                      - fulkor_lib:lunar_summon
+                      - fulkor_lib:radiance
+                      - fulkor_lib:polestar_field
+                      - fulkor_lib:stellar_vortex
                       - fulkor_lib:rider_input
                       - fulkor_lib:plunging
                       - fulkor_lib:constellation
@@ -515,6 +599,7 @@ links:
                       - origins:difficulty
                       - origins:dimension
                       - origins:disguised
+                      - origins:disguised_as
                       - origins:distance_from_coordinates
                       - origins:elytra_flight_possible
                       - origins:enchantment
@@ -546,6 +631,8 @@ links:
                       - origins:invisible
                       - origins:key_pressed
                       - origins:living
+                      - origins:looking_at_moon
+                      - origins:looking_at_sun
                       - origins:moving
                       - origins:nbt
                       - origins:on_block
@@ -1007,6 +1094,51 @@ links:
                                 desc: "Gun types to match: pistol or rifle for Point Blank, and the type from the gun pack for TACZ, such as pistol, rifle or sniper. Without it, every type matches. Default all."
                                 link: apoli_string_or_list
                                 unspec: true
+                        string-fulkor_lib:moonsign:
+                            comparison:
+                                desc: "How the team's moonsign (0-4) is compared with compare_to. Nascent = 1, Ascendant = 2 or more. At 0 the Lunar Reactions are off."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "The moonsign to compare with (0 to 4)."
+                                type: integer
+                                min: 0
+                                max: 4
+                                required: true
+                        string-fulkor_lib:lunar_summon:
+                            summon:
+                                desc: "Which Lunar summon to count (the team's): moondrift (Lunar-Crystallize), thundercloud (Lunar-Charged), verdant_core (Lunar-Bloom), verdant_dew (Lunar-Bloom's Dew)."
+                                enum: [moondrift, thundercloud, verdant_core, verdant_dew]
+                                required: true
+                            comparison:
+                                desc: "How the count is compared with compare_to."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "The count to compare with."
+                                type: integer
+                                default: 1
+                        string-fulkor_lib:radiance:
+                            radiance:
+                                desc: "In this Radiance state (stellar_conduct: inside a Polestar Field or within 2 s of leaving it; stellar_swirl: 8 s after a Stellar Swirl, unless Stellar-Conduct's is on; the team needs a radiance character). One or a list. Leave out = any. Checks the player, not one character: put it only on radiance characters' powers."
+                                or:
+                                  - enum: [stellar_conduct, stellar_swirl]
+                                  - type: list
+                                    vals:
+                                        enum: [stellar_conduct, stellar_swirl]
+                                unspec: true
+                        string-fulkor_lib:polestar_field: {}
+                        string-fulkor_lib:stellar_vortex:
+                            comparison:
+                                desc: "How the level of your own Stellar Vortex (0 = none) is compared with compare_to."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "The level to compare with (0-6)."
+                                type: integer
+                                min: 0
+                                max: 6
+                                required: true
                         string-fulkor_lib:energy:
                             compare_to:
                                 desc: "The value to compare with."
@@ -1257,6 +1389,95 @@ links:
                                 desc: The character can only use and hit with weapons of this type.
                                 link: fulkor_weapon_type
                                 unspec: true
+                            nodkrai:
+                                desc: "moonsign = a character with moonsign OR lunar; lunar = only lunar. Leave out = not checked."
+                                enum: [none, moonsign, lunar]
+                                unspec: true
+                            snezhnaya:
+                                desc: "stellar / radiance also match stellar_radiance. Leave out = not checked."
+                                enum: [none, stellar, radiance, stellar_radiance]
+                                unspec: true
+                            team_group:
+                                desc: "Groups this character belongs to (one name or a list, e.g. my_pack:hexerei), counted by the in_team condition (e.g. buffs for 2 Hexerei characters in the team). As a condition: the on-field character is in one of them."
+                                or:
+                                  - type: string
+                                  - type: list
+                                    vals:
+                                        type: string
+                                unspec: true
+                        string-fulkor_lib:bond_of_life:
+                            comparison:
+                                desc: "How the Bond of Life (health, 0 = none) is compared."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "The amount to compare with. Default 0 (> 0 = has one)."
+                                type: number
+                                default: 0
+                        string-fulkor_lib:pneuma_ousia:
+                            energy:
+                                desc: "Arkhe energy: pneuma or ousia. Leave out = either."
+                                enum: [pneuma, ousia]
+                                unspec: true
+                            state:
+                                desc: "active (default) = has it right now; removed = neutralized and waiting to come back; any = either."
+                                enum: [active, removed, any]
+                                unspec: true
+                        string-fulkor_lib:in_team:
+                            character:
+                                desc: "Origin id(s) of the character to look for. Leave out = any character."
+                                or:
+                                  - type: string
+                                  - type: list
+                                    vals:
+                                        type: string
+                                unspec: true
+                            slot:
+                                desc: "Team slot(s), 1 to 4. Leave out = every slot."
+                                or:
+                                  - type: integer
+                                    min: 1
+                                    max: 4
+                                  - type: list
+                                    vals:
+                                        type: integer
+                                        min: 1
+                                        max: 4
+                                unspec: true
+                            field:
+                                desc: "any (default), on_field (only the active character) or off_field (only benched ones)."
+                                enum: [any, on_field, off_field]
+                                unspec: true
+                            element:
+                                desc: "From each character's genshin_info: one element or a list. Leave out = any."
+                                link: genshin_element_or_list
+                                unspec: true
+                            weapon:
+                                desc: "From each character's genshin_info: sword, claymore, polearm, catalyst or bow (or a list). Leave out = any."
+                                or:
+                                  - enum: [sword, claymore, polearm, catalyst, bow]
+                                  - type: list
+                                    vals:
+                                        enum: [sword, claymore, polearm, catalyst, bow]
+                                unspec: true
+                            team_group:
+                                desc: "From each character's genshin_info team_group: in one of these groups. One name or a list. Leave out = any."
+                                or:
+                                  - type: string
+                                  - type: list
+                                    vals:
+                                        type: string
+                                unspec: true
+                            comparison:
+                                desc: "How the number of matching team slots is compared with compare_to."
+                                link: comparison
+                                default: 3
+                            compare_to:
+                                desc: "How many matching slots (0-4). Default 1. Players with a team only; no team = 0. Empty slots never match."
+                                type: integer
+                                min: 0
+                                max: 4
+                                default: 1
                         string-fulkor_lib:affected_aura:
                             element:
                                 desc: Left out = any aura.
@@ -1529,7 +1750,20 @@ links:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/dimension/
                                 desc: The namespace and ID of the dimension the player needs to be in for this condition to evaluate to true. Namespace and IDs of custom/modded dimensions should also work.
                                 link: dimension
-                        string-origins:disguised: {}
+                        string-origins:disguised:
+                            entity_type:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/disguised
+                                desc: "Only a disguise as this kind of entity (an id or a #tag). Leave out every field = any disguise."
+                                link: entity_type_tag_like
+                                unspec: true
+                            player_name:
+                                desc: "Only a disguise as this player (by name)."
+                                type: string
+                                unspec: true
+                            player_uuid:
+                                desc: "Only a disguise as this player (by UUID)."
+                                type: string
+                                unspec: true
                         string-origins:distance_from_coordinates:
                             reference:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/distance_from_coordinates
@@ -1858,6 +2092,48 @@ links:
                                 max: 40
                                 unspec: true
                         string-origins:living: {}
+                        string-origins:disguised_as:
+                            entity_type:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/disguised
+                                desc: "Only a disguise as this kind of entity (an id or a #tag). Leave out every field = any disguise."
+                                link: entity_type_tag_like
+                                unspec: true
+                            player_name:
+                                desc: "Only a disguise as this player (by name)."
+                                type: string
+                                unspec: true
+                            player_uuid:
+                                desc: "Only a disguise as this player (by UUID)."
+                                type: string
+                                unspec: true
+                        string-origins:looking_at_moon:
+                            cone_angle:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/looking_at_sun
+                                desc: "How many degrees off it you can look and still count. False without a sky, below the horizon, or with a block in the way (up to 256 blocks)."
+                                type: number
+                                min: 0
+                                max: 180
+                                default: 6
+                            threshold:
+                                desc: "Old way: the lowest dot product between the look and the direction (-1 to 1). Only used when cone_angle is not set."
+                                type: number
+                                min: -1
+                                max: 1
+                                unspec: true
+                        string-origins:looking_at_sun:
+                            cone_angle:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/looking_at_sun
+                                desc: "How many degrees off it you can look and still count. False without a sky, below the horizon, or with a block in the way (up to 256 blocks)."
+                                type: number
+                                min: 0
+                                max: 180
+                                default: 6
+                            threshold:
+                                desc: "Old way: the lowest dot product between the look and the direction (-1 to 1). Only used when cone_angle is not set."
+                                type: number
+                                min: -1
+                                max: 1
+                                unspec: true
                         string-origins:moving:
                             horizontally:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-conditions/moving
@@ -2890,6 +3166,7 @@ links:
                       - origins:replacable
                       - origins:script
                       - origins:slipperiness
+                      - origins:standing_on
                       - origins:water_loggable
                       - origins:tick_rate
                       - origins:gamerule
@@ -3148,6 +3425,7 @@ links:
                             compare_to:
                                 desc: The value at which the light level will be compared to.
                                 type: integer
+                        string-origins:standing_on: {}
                         string-origins:movement_blocking: {}
                         string-origins:nbt:
                             nbt:
@@ -3495,6 +3773,8 @@ links:
                       - origins:type
                       - origins:source
                       - origins:gamerule
+                      - $Fulkor Lib
+                      - fulkor_lib:genshin_hit
                       - $Damage Tag Aliases
                       - origins:bypasses_armor
                       - origins:explosive
@@ -3639,6 +3919,51 @@ links:
                             version:
                                 desc: If set, every named mod’s version must also satisfy comparison against this.
                                 link: meta_key
+                        string-fulkor_lib:genshin_hit:
+                            element:
+                                desc: "The hit's element (or physical). One or a list. Leave out = any. Everything set must match; nothing set = any Genshin hit."
+                                link: genshin_element_physical_or_list
+                                unspec: true
+                            hit:
+                                desc: "direct = a normal hit, reaction = a reaction's own damage."
+                                enum: [any, direct, reaction]
+                                default: any
+                            reaction:
+                                desc: "That reaction's damage (Lunar ones too). For Vaporize, Melt, Shatter, Aggravate, Spread: the hit they boosted. One or a list."
+                                link: genshin_reaction_or_list
+                                unspec: true
+                            lunar:
+                                desc: "Lunar damage of this kind, direct and reaction (any = every kind). One or a list. Leave out = not checked."
+                                or:
+                                  - enum: [any, lunar_charged, lunar_bloom, lunar_crystallize]
+                                  - type: list
+                                    vals:
+                                        enum: [any, lunar_charged, lunar_bloom, lunar_crystallize]
+                                unspec: true
+                            category:
+                                desc: "The attack type. One or a list."
+                                or:
+                                  - link: genshin_category
+                                  - type: list
+                                    vals:
+                                        link: genshin_category
+                                unspec: true
+                            from_self:
+                                desc: "true = only damage you did to yourself (e.g. your own Verdant Cores); false = only from others. Leave out = not checked."
+                                type: boolean
+                                unspec: true
+                            stellar:
+                                desc: "Stellar damage of this kind (stellar_conduct, stellar_swirl, or any; Stellar Swirl's reaction damage counts too). One or a list. Leave out = not checked."
+                                or:
+                                  - enum: [any, stellar_conduct, stellar_swirl]
+                                  - type: list
+                                    vals:
+                                        enum: [any, stellar_conduct, stellar_swirl]
+                                unspec: true
+                            player_attacks:
+                                desc: "Plain melee swings (no elemental_infusion) count as a physical normal attack: none = never, genshin_only = only with one of our weapons (sword, claymore, polearm, the fulkor_lib:weapon/... tags) in the main hand, all = any swing (fists, vanilla and modded weapons). Default genshin_only."
+                                enum: [none, genshin_only, all]
+                                unspec: true
                         string-origins:amount:
                             comparison:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/damage-conditions/amount
@@ -3853,6 +4178,9 @@ links:
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
                       - fulkor_lib:set_health
+                      - fulkor_lib:bond_of_life
+                      - fulkor_lib:modify_bond_of_life
+                      - fulkor_lib:apply_pneuma_ousia
                       - fulkor_lib:genshin_shield
                       - fulkor_lib:send_event
                       - fulkor_lib:play_effect
@@ -4724,6 +5052,14 @@ links:
                                 desc: Whether the hit applies its element.
                                 type: boolean
                                 default: true
+                            lunar_damage:
+                                desc: "Makes it direct Lunar damage: lunar_charged (Electro), lunar_bloom (Dendro), lunar_crystallize (Geo). Sets the element itself; ignores DEF and every DMG bonus; uses EM + Lunar DMG bonuses; RES applies. apply_element stays true unless written false."
+                                enum: [none, lunar_charged, lunar_bloom, lunar_crystallize]
+                                default: none
+                            stellar_damage:
+                                desc: "Makes it direct Stellar damage: stellar_conduct (Cryo or Electro hits) or stellar_swirl (Anemo or Cryo hits); other elements = a normal hit. (amount + scaling) x (1 + EM bonus + Stellar DMG + that kind's DMG bonus) x RES; ignores DEF and every DMG bonus. apply_element stays true."
+                                enum: [none, stellar_conduct, stellar_swirl]
+                                default: none
                             scaling:
                                 link: genshin_scaling
                                 unspec: true
@@ -4741,6 +5077,10 @@ links:
                                 desc: "Teams (experimental): for a hit from a BENCHED character's power. owner = that character's own stats (its bench stats) and, without element, its element; active = the on-field character's stats and element. No effect without a team or for the on-field character's own powers. Default owner."
                                 enum: [owner, active]
                                 unspec: true
+                            group:
+                                desc: "Element application cooldown (ICD) group: default (every 3rd hit or 2.5 s) or a name from a fulkor_lib:application_cooldown power. Hits that don't apply still deal their elemental damage, without aura or reaction. Left out = every hit applies."
+                                type: string
+                                unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
                                 desc: Negative takes health away (creative and spectator players are skipped).
@@ -4752,6 +5092,43 @@ links:
                             scaling:
                                 link: genshin_scaling
                                 unspec: true
+                            can_kill:
+                                desc: "A negative amount stops at half a heart unless true (then reaching 0 kills). A drain fires action_when_drained / action_on_draining. Default false."
+                                type: boolean
+                                default: false
+                        string-fulkor_lib:bond_of_life:
+                            amount:
+                                desc: "A healing debt, in Minecraft health (1 = half a heart), 1 to 99; a number or an expression worked out once on the one it goes on (e.g. attribute[minecraft:generic.max_health] * 0.3). Every heal pays it off first, even at full health. Only a stronger bond replaces the current one (its time too). Death clears it; logout and dimension changes keep it. Players see it as a number left of their hearts."
+                                required: true
+                                link: number_or_expression
+                            duration:
+                                desc: "Ticks it lasts (pauses while unloaded). Default 1200."
+                                type: integer
+                                min: 1
+                                default: 1200
+                        string-fulkor_lib:modify_bond_of_life:
+                            amount:
+                                desc: "-99 to 99 health, a number or an expression. Nothing happens without a bond. The result is never below 0; 0 or less clears it. Keeps the bond's time."
+                                required: true
+                                link: number_or_expression
+                            operation:
+                                desc: "add (default) or set."
+                                enum: [add, set]
+                                unspec: true
+                        string-fulkor_lib:apply_pneuma_ousia:
+                            energy:
+                                desc: "Arkhe: the force it hits with. The opposite energy is removed for the target's removal_duration; the same = fail; already removed = on cooldown; no pneuma_ousia power = nothing."
+                                enum: [pneuma, ousia]
+                                required: true
+                            success_action:
+                                desc: "Opposite energy, removed. Actor = who applied it, target = the one hit."
+                                link: bientity_action
+                            fail_action:
+                                desc: "Same energy."
+                                link: bientity_action
+                            on_cooldown_action:
+                                desc: "Its energy is already removed."
+                                link: bientity_action
                         string-fulkor_lib:set_health:
                             amount:
                                 desc: "The health to set, read on the entity whose health changes (bi-entity: the target). Sets health to an exact value (clamped to max health). Not a heal and not a hit: no armor, shields, Healing Bonus, scaling, healing events or numbers. Bi-entity: sets the target's health. Creative / spectator players are never lowered."
@@ -5838,6 +6215,9 @@ links:
                       - fulkor_lib:genshin_damage
                       - fulkor_lib:genshin_heal
                       - fulkor_lib:set_health
+                      - fulkor_lib:bond_of_life
+                      - fulkor_lib:modify_bond_of_life
+                      - fulkor_lib:apply_pneuma_ousia
                       - fulkor_lib:genshin_shield
                       - fulkor_lib:modify_attribute
                       - fulkor_lib:apply_power
@@ -5856,12 +6236,15 @@ links:
                       - fulkor_lib:action_on_party
                       - fulkor_lib:enter_domain
                       - fulkor_lib:leave_domain
+                      - fulkor_lib:choice_menu
                       - fulkor_lib:remove_hunt
                       - fulkor_lib:summon_memosprite
                       - fulkor_lib:dismiss_memosprite
                       - fulkor_lib:cast_memosprite_skill
                       - fulkor_lib:at_memosprite_target
                       - fulkor_lib:modify_energy
+                      - fulkor_lib:modify_moonsign
+                      - fulkor_lib:modify_lunar_summon
                       - fulkor_lib:ride_memosprite
                       - fulkor_lib:plunging_attack
                       - fulkor_lib:modify_constellation
@@ -5910,6 +6293,8 @@ links:
                       - origins:ender_chest
                       - origins:equipped_item_action
                       - origins:execute_command
+                      - origins:execute_towards_moon
+                      - origins:execute_towards_sun
                       - origins:exhaust
                       - origins:explode
                       - origins:extinguish
@@ -5936,6 +6321,7 @@ links:
                       - origins:rope_pull
                       - origins:scale
                       - origins:set_fall_distance
+                      - origins:set_health
                       - origins:set_on_fire
                       - origins:set_string_resource
                       - origins:swing_hand
@@ -6932,6 +7318,36 @@ links:
                             item_action:
                                 desc: "Runs on the picture item after the teleport."
                                 link: item_action
+                        string-fulkor_lib:modify_moonsign:
+                            amount:
+                                desc: "More (or, negative, fewer) moonsigns for the team for a while. The total always stays between 0 and 4."
+                                link: number_or_expression
+                                required: true
+                            duration:
+                                desc: "How long, in ticks. Also ends on death and relog (never saved)."
+                                type: integer
+                                required: true
+                            id:
+                                desc: "The same id refreshes instead of adding up."
+                                type: string
+                                unspec: true
+                        string-fulkor_lib:modify_lunar_summon:
+                            summon:
+                                desc: "Which one. Adding: thundercloud = makes one, or refreshes it and zaps at once; verdant_core = appear near you; moondrift = appear (or refresh when 3 are out); verdant_dew = right away. Removing: cloud gone, cores explode, moondrifts gone, dew gone. Works without lunar teammates (then only this character takes part, at the 1-character level)."
+                                enum: [moondrift, thundercloud, verdant_core, verdant_dew]
+                                required: true
+                            amount:
+                                desc: "How many to add (negative = remove)."
+                                link: number_or_expression
+                                required: true
+                            radius:
+                                desc: "How far to look when removing (blocks). Not for Dew."
+                                type: number
+                                default: 15
+                            radius_targeting:
+                                desc: "Which go first when removing. Not for Dew."
+                                enum: [nearest, farthest, oldest, newest]
+                                default: nearest
                         string-fulkor_lib:modify_energy:
                             amount:
                                 desc: "Read on the one acting. With add, negative = take energy away."
@@ -7324,7 +7740,82 @@ links:
                                 desc: "The domain id (data/<ns>/fulkor_lib/domain/<name>.json). Sends the player in, alone."
                                 link: identifier
                                 required: true
+                            level:
+                                desc: "A level id from the domain's levels list (needs its own entry checks). Leave out = the domain without a level."
+                                type: string
+                                unspec: true
                         string-fulkor_lib:leave_domain: {}
+                        string-fulkor_lib:choice_menu:
+                            title:
+                                desc: "The menu's title. Default \"Choose\"."
+                                link: text_component
+                                unspec: true
+                            amount:
+                                desc: "Most cards that can be picked."
+                                type: integer
+                                min: 1
+                                default: 1
+                            minimum_amount:
+                                desc: "Cards needed before Done works (no Skip button). Lowered to what can be picked, never above amount."
+                                type: integer
+                                min: 0
+                                default: 1
+                            after_pick:
+                                desc: "Runs on the player after Done, once the picked cards' actions ran."
+                                link: entity_action
+                            random_chance:
+                                desc: "true = each card rolls its chance to show."
+                                type: boolean
+                                default: false
+                            chance_max_cards:
+                                desc: "With random_chance: at most this many of the winning cards show, chosen at random (their order in the list doesn't matter). 0 = all winners."
+                                type: integer
+                                min: 0
+                                default: 0
+                            time:
+                                desc: "Seconds before it closes by itself; empty picks up to the minimum are then filled at random. 0 = no limit."
+                                type: integer
+                                min: 0
+                                max: 3600
+                                default: 0
+                            cards:
+                                desc: "The cards. Players only; nothing pickable = no menu. Death, logout or leaving the dimension skips it (nothing runs). A second menu waits for the first."
+                                required: true
+                                type: list
+                                vals:
+                                    type: object
+                                    props:
+                                        chance:
+                                            desc: "0 to 1: the chance this card shows (only with random_chance)."
+                                            type: number
+                                            min: 0
+                                            max: 1
+                                            default: 1
+                                        condition:
+                                            desc: "Checked once, when the menu opens: false = the card is greyed out and can't be picked."
+                                            link: entity_condition
+                                        title:
+                                            desc: "The card's name."
+                                            link: text_component
+                                            unspec: true
+                                        description:
+                                            desc: "Shown small on the card and in full on hover."
+                                            link: text_component
+                                            unspec: true
+                                        sprite:
+                                            desc: "An item id, {item: id} or {texture: id} (a picture under textures/gui/, .png added). Default a stick."
+                                            or:
+                                              - type: string
+                                              - type: object
+                                                props:
+                                                    item:
+                                                        type: string
+                                                    texture:
+                                                        type: string
+                                            unspec: true
+                                        entity_action:
+                                            desc: "Runs on the player if this card was picked (picked cards run in list order)."
+                                            link: entity_action
                         string-fulkor_lib:genshin_damage:
                             amount:
                                 desc: The base damage.
@@ -7347,6 +7838,14 @@ links:
                                 desc: Whether the hit applies its element.
                                 type: boolean
                                 default: true
+                            lunar_damage:
+                                desc: "Makes it direct Lunar damage: lunar_charged (Electro), lunar_bloom (Dendro), lunar_crystallize (Geo). Sets the element itself; ignores DEF and every DMG bonus; uses EM + Lunar DMG bonuses; RES applies. apply_element stays true unless written false."
+                                enum: [none, lunar_charged, lunar_bloom, lunar_crystallize]
+                                default: none
+                            stellar_damage:
+                                desc: "Makes it direct Stellar damage: stellar_conduct (Cryo or Electro hits) or stellar_swirl (Anemo or Cryo hits); other elements = a normal hit. (amount + scaling) x (1 + EM bonus + Stellar DMG + that kind's DMG bonus) x RES; ignores DEF and every DMG bonus. apply_element stays true."
+                                enum: [none, stellar_conduct, stellar_swirl]
+                                default: none
                             scaling:
                                 link: genshin_scaling
                                 unspec: true
@@ -7364,6 +7863,10 @@ links:
                                 desc: "Teams (experimental): for a hit from a BENCHED character's power. owner = that character's own stats (its bench stats) and, without element, its element; active = the on-field character's stats and element. No effect without a team or for the on-field character's own powers. Default owner."
                                 enum: [owner, active]
                                 unspec: true
+                            group:
+                                desc: "Element application cooldown (ICD) group: default (every 3rd hit or 2.5 s) or a name from a fulkor_lib:application_cooldown power. Hits that don't apply still deal their elemental damage, without aura or reaction. Left out = every hit applies."
+                                type: string
+                                unspec: true
                         string-fulkor_lib:genshin_heal:
                             amount:
                                 desc: Negative takes health away (creative and spectator players are skipped).
@@ -7375,6 +7878,43 @@ links:
                             scaling:
                                 link: genshin_scaling
                                 unspec: true
+                            can_kill:
+                                desc: "A negative amount stops at half a heart unless true (then reaching 0 kills). A drain fires action_when_drained / action_on_draining. Default false."
+                                type: boolean
+                                default: false
+                        string-fulkor_lib:bond_of_life:
+                            amount:
+                                desc: "A healing debt, in Minecraft health (1 = half a heart), 1 to 99; a number or an expression worked out once on the one it goes on (e.g. attribute[minecraft:generic.max_health] * 0.3). Every heal pays it off first, even at full health. Only a stronger bond replaces the current one (its time too). Death clears it; logout and dimension changes keep it. Players see it as a number left of their hearts."
+                                required: true
+                                link: number_or_expression
+                            duration:
+                                desc: "Ticks it lasts (pauses while unloaded). Default 1200."
+                                type: integer
+                                min: 1
+                                default: 1200
+                        string-fulkor_lib:modify_bond_of_life:
+                            amount:
+                                desc: "-99 to 99 health, a number or an expression. Nothing happens without a bond. The result is never below 0; 0 or less clears it. Keeps the bond's time."
+                                required: true
+                                link: number_or_expression
+                            operation:
+                                desc: "add (default) or set."
+                                enum: [add, set]
+                                unspec: true
+                        string-fulkor_lib:apply_pneuma_ousia:
+                            energy:
+                                desc: "Arkhe: the force it hits with. The opposite energy is removed for the target's removal_duration; the same = fail; already removed = on cooldown; no pneuma_ousia power = nothing."
+                                enum: [pneuma, ousia]
+                                required: true
+                            success_action:
+                                desc: "Opposite energy, removed. Actor = who applied it, target = the one hit."
+                                link: bientity_action
+                            fail_action:
+                                desc: "Same energy."
+                                link: bientity_action
+                            on_cooldown_action:
+                                desc: "Its energy is already removed."
+                                link: bientity_action
                         string-fulkor_lib:set_health:
                             amount:
                                 desc: "The health to set, read on the entity whose health changes (bi-entity: the target). Sets health to an exact value (clamped to max health). Not a heal and not a hit: no armor, shields, Healing Bonus, scaling, healing events or numbers. Bi-entity: sets the target's health. Creative / spectator players are never lowered."
@@ -7953,6 +8493,34 @@ links:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/block_action_at
                                 desc: The block action type to execute.
                                 link: block_action
+                            location:
+                                desc: "Run the block action at a spot saved with apoli:save_location instead, in that spot's dimension. x, y and z are then added to it."
+                                link: meta_key
+                                unspec: true
+                            x:
+                                desc: "How far from the entity (or the saved spot) along x. Can be an expression."
+                                link: number_or_expression
+                                default: 0
+                            y:
+                                desc: "How far along y. Can be an expression."
+                                link: number_or_expression
+                                default: 0
+                            z:
+                                desc: "How far along z. Can be an expression."
+                                link: number_or_expression
+                                default: 0
+                            relative:
+                                desc: "On: x, y and z are added to the entity's position (or the saved spot). Off: they are world coordinates."
+                                type: boolean
+                                default: true
+                            space:
+                                desc: "Which directions x, y and z follow (like apoli:teleport): world axes, or the entity's facing / movement."
+                                link: space
+                                default: world
+                            loaded_chunks_only:
+                                desc: "Skip the block when its chunk isn't loaded. Turn off to load it."
+                                type: boolean
+                                default: true
                         string-origins:change_resource:
                             resource:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/change_resource
@@ -8330,6 +8898,22 @@ links:
                                 type: string
                                 ext: true
                                 helper: *command_helper
+                            facing:
+                                desc: "Runs the command turned toward the sun or the moon (anchored at the eyes), so ^ ^ ^5 is 5 blocks toward it."
+                                enum: ['sun','moon']
+                                unspec: true
+                        string-origins:execute_towards_moon:
+                            command:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/execute_command
+                                desc: "The command to run, turned toward the moon (anchored at the eyes), so ^ ^ ^5 is 5 blocks toward it. Same as apoli:execute_command with facing moon."
+                                type: string
+                                ext: true
+                        string-origins:execute_towards_sun:
+                            command:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/execute_command
+                                desc: "The command to run, turned toward the sun (anchored at the eyes), so ^ ^ ^5 is 5 blocks toward it. Same as apoli:execute_command with facing sun."
+                                type: string
+                                ext: true
                         string-origins:exhaust:
                             amount:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/exhaust
@@ -8395,7 +8979,7 @@ links:
                                 unspec: true
                                 helper:
                                     title: Projectile
-                                    id: enums
+                                    id: meta
                                     list: [projectile_type,mob_type]
                                 link: identifier
                             texture_location:
@@ -8686,7 +9270,7 @@ links:
                                     color				|string		|Sheep wool, or wolf / cat collar color (shulkers: their color variant). A dye color (red, light_blue...), or next, previous, random.
                                 helper:
                                     title: Entity Data
-                                    id: enums
+                                    id: meta
                                     list: entity_data
                                 link: meta_key
                             value:
@@ -8721,7 +9305,7 @@ links:
                                     color				|string		|Sheep wool, or wolf / cat collar color (shulkers: their color variant). A dye color (red, light_blue...), or next, previous, random.
                                 helper:
                                     title: Entity Data
-                                    id: enums
+                                    id: meta
                                     list: entity_data
                                 link: meta_key
                             value:
@@ -8756,7 +9340,7 @@ links:
                                     color				|string		|Sheep wool, or wolf / cat collar color (shulkers: their color variant). A dye color (red, light_blue...), or next, previous, random.
                                 helper:
                                     title: Entity Data
-                                    id: enums
+                                    id: meta
                                     list: entity_data
                                 link: meta_key
                             value:
@@ -9220,6 +9804,12 @@ links:
                                 desc: How the change is spread over ticks.
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/data-types/scale-type/
                                 link: easing
+                        string-origins:set_health:
+                            health:
+                                href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/set_health
+                                desc: "Sets health to exactly this (read on the entity; above max health = max health). 0 or less kills it (generic damage). Fulkor Lib has fulkor_lib:set_health too: never below half a heart unless can_kill, never lowers creative / spectator."
+                                link: number_or_expression
+                                required: true
                         string-origins:set_fall_distance:
                             fall_distance:
                                 href: https://0vergrown.github.io/Handbook/docs/datapack/entity-actions/set_fall_distance
@@ -10883,10 +11473,20 @@ links:
           - fulkor_lib:action_when_reacted
           - fulkor_lib:action_on_reaction
           - fulkor_lib:action_when_damaged
+          - fulkor_lib:action_on_element_applied
+          - fulkor_lib:action_when_element_applied
           - fulkor_lib:action_on_ability
           - fulkor_lib:action_on_event
+          - fulkor_lib:action_on_lunar_summon
+          - fulkor_lib:action_on_stellar_vortex
+          - fulkor_lib:action_on_genshin_hit
+          - fulkor_lib:action_on_bond_of_life
+          - fulkor_lib:action_when_drained
+          - fulkor_lib:action_on_draining
+          - fulkor_lib:pneuma_ousia
           - fulkor_lib:party_info
           - fulkor_lib:questline
+          - fulkor_lib:application_cooldown
           - fulkor_lib:elemental_infusion
           - fulkor_lib:lifesteal
           - fulkor_lib:action_on_memosprite
@@ -10928,7 +11528,9 @@ links:
           - origins:keep_inventory
           - origins:mob_ai
           - origins:mob_pathing
+          - origins:modify_entity_render
           - origins:model_color
+          - origins:modify_loot_table
           - origins:modify_trade
           - origins:night_vision
           - origins:overlay
@@ -11050,6 +11652,7 @@ links:
           - origins:prevent_elytra_flight
           - origins:prevent_entity_collision
           - origins:prevent_entity_render
+          - origins:prevent_totem_pop
           - origins:prevent_entity_use
           - origins:prevent_feature_render
           - origins:prevent_game_event
@@ -11149,7 +11752,7 @@ links:
                 desc: Free-form labels for this power. Actions that work on powers can select by tag instead of by id — see Tagging powers.
                 link: meta_key_single_or_array
             badges:
-                desc: If set, it will display icon(s) after the name of the power.
+                desc: If set, it will display icon(s) after the name of the power. An empty list [] hides the automatic badges too (also the ones an apoli:multiple collects from its sub-powers).
                 or:
                   - title: file
                     type: list
@@ -13020,6 +13623,30 @@ links:
                             desc: "Only with a negative percent: true = a real hit on the holder (damage type fulkor_lib:lifesteal), false = health drained directly. Default false."
                             enum: [true, false]
                             unspec: true
+                    string-fulkor_lib:application_cooldown:
+                        groups:
+                            desc: "Element application cooldown (ICD) groups. Holding this power does nothing: genshin_damage and elemental_infusion name a group in their group field. Counted per attacker, team character, target and group: the first hit applies, then every Nth hit, and any hit once the timer has run out (that one restarts the timer and the hit count)."
+                            required: true
+                            type: list
+                            vals:
+                                type: object
+                                props:
+                                    group:
+                                        desc: "The group's name. Unique over every loaded power (default is the mod's own: 3 hits, 50 ticks). Use your pack's name, e.g. xiangling:fire_aura."
+                                        type: string
+                                        required: true
+                                    ticks:
+                                        desc: "Timer in ticks: once it has run out, the next hit applies and restarts the count. 0 = no timer. Default 50 (2.5 s)."
+                                        type: integer
+                                        min: 0
+                                        max: 72000
+                                        default: 50
+                                    hits:
+                                        desc: "Every Nth hit applies (3 = 1,0,0,1...; 1 = every hit). 0 = no hit count. Default 3."
+                                        type: integer
+                                        min: 0
+                                        max: 1000
+                                        default: 3
                     string-fulkor_lib:elemental_infusion:
                         element:
                             desc: "Element the hits become. Default the holder's genshin_info element."
@@ -13039,11 +13666,9 @@ links:
                             min: 0
                             max: 100
                             unspec: true
-                        application_cooldown:
-                            desc: "Ticks per target between element applications (0 = every hit). Default 60."
-                            type: integer
-                            min: 0
-                            max: 72000
+                        group:
+                            desc: "Element application cooldown (ICD) group of the converted hits: a name from any fulkor_lib:application_cooldown power, or default (every 3rd hit or 2.5 s, like Genshin bows and catalysts). Default: default."
+                            type: string
                             unspec: true
                     string-fulkor_lib:action_on_ability:
                         ability:
@@ -13062,6 +13687,190 @@ links:
                             type: integer
                             min: 0
                             unspec: true
+                    string-fulkor_lib:action_on_lunar_summon:
+                        summon:
+                            desc: "Which Lunar summons to listen to (the team's). One or a list. Leave out = any."
+                            or:
+                              - enum: [moondrift, thundercloud, verdant_core, verdant_dew]
+                              - type: list
+                                vals:
+                                    enum: [moondrift, thundercloud, verdant_core, verdant_dew]
+                            unspec: true
+                        event:
+                            desc: "added, refreshed or removed. One or a list. Leave out = any."
+                            or:
+                              - enum: [added, refreshed, removed]
+                              - type: list
+                                vals:
+                                    enum: [added, refreshed, removed]
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                        cooldown:
+                            desc: "Ticks between triggers."
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_on_bond_of_life:
+                        event:
+                            desc: "applied = a new (stronger) bond; absorbed = a heal paid some off; cleared = it reached 0; expired = its time ran out. One or a list. Leave out = any."
+                            or:
+                              - enum: [applied, absorbed, cleared, expired]
+                              - type: list
+                                vals:
+                                    enum: [applied, absorbed, cleared, expired]
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                        cooldown:
+                            desc: "Ticks between triggers."
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:pneuma_ousia:
+                        energy:
+                            desc: "Arkhe: the holder's energy. The opposite force (apply_pneuma_ousia) removes it for removal_duration. If an entity has several of these, the first counts."
+                            enum: [pneuma, ousia]
+                            required: true
+                        removal_duration:
+                            desc: "Ticks it stays removed. Default 100."
+                            type: integer
+                            min: 1
+                            default: 100
+                        action_on_removal:
+                            desc: "Runs on the holder when its energy is removed."
+                            link: entity_action
+                        action_on_regain:
+                            desc: "Runs on the holder when it comes back."
+                            link: entity_action
+                        visible:
+                            desc: "A glow outline in the energy's colour (Ousia purple, Pneuma gold), only for players who can see the entity (not through walls), off while removed. Default true."
+                            type: boolean
+                            default: true
+                    string-fulkor_lib:action_when_drained:
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                        source_action:
+                            desc: "Runs on whoever caused it (for your own drain, you)."
+                            link: entity_action
+                        bientity_action:
+                            desc: "Actor = whoever caused it, target = the holder."
+                            link: bientity_action
+                        comparison:
+                            desc: "How the health lost (1 = half a heart) is compared with compare_to."
+                            link: comparison
+                            default: 3
+                        compare_to:
+                            desc: "The health to compare with. Leave out = not checked."
+                            link: number_or_expression
+                            unspec: true
+                        source:
+                            desc: "What drained it: set_health, genshin_heal (negative) or lifesteal (negative, without negative_as_damage). One or a list. Leave out = any."
+                            or:
+                              - enum: [set_health, genshin_heal, lifesteal]
+                              - type: list
+                                vals:
+                                    enum: [set_health, genshin_heal, lifesteal]
+                            unspec: true
+                        cooldown:
+                            desc: "Ticks between triggers."
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_on_draining:
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                        target_action:
+                            desc: "Runs on the drained one."
+                            link: entity_action
+                        bientity_action:
+                            desc: "Actor = the holder, target = the drained one."
+                            link: bientity_action
+                        comparison:
+                            desc: "How the health lost (1 = half a heart) is compared with compare_to."
+                            link: comparison
+                            default: 3
+                        compare_to:
+                            desc: "The health to compare with. Leave out = not checked."
+                            link: number_or_expression
+                            unspec: true
+                        source:
+                            desc: "What drained it: set_health, genshin_heal (negative) or lifesteal (negative, without negative_as_damage). One or a list. Leave out = any."
+                            or:
+                              - enum: [set_health, genshin_heal, lifesteal]
+                              - type: list
+                                vals:
+                                    enum: [set_health, genshin_heal, lifesteal]
+                            unspec: true
+                        cooldown:
+                            desc: "Ticks between triggers."
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_on_genshin_hit:
+                        max_amount:
+                            desc: "How many targets of ONE attack trigger it (the first ones hit). 0 = every target. One attack = one genshin_damage run (an area_of_effect over 5 mobs is one), one catalyst cone, one arrow, one swing with its sweep. Reaction damage is its own attack. Default 1."
+                            type: integer
+                            min: 0
+                            default: 1
+                        entity_action:
+                            desc: "Runs on you (the one who landed the hit)."
+                            link: entity_action
+                        target_action:
+                            desc: "Runs on the one hit."
+                            link: entity_action
+                        bientity_action:
+                            desc: "Actor = you, target = the one hit."
+                            link: bientity_action
+                        category:
+                            desc: "The attack type. One or a list. Leave out = any."
+                            or:
+                              - link: genshin_category
+                              - type: list
+                                vals:
+                                    link: genshin_category
+                            unspec: true
+                        element:
+                            desc: "The hit's element (physical too). One or a list. Leave out = any."
+                            link: genshin_element_physical_or_list
+                            unspec: true
+                        hit:
+                            desc: "direct = normal hits only, reaction = only reaction damage (Swirl, Overloaded...), any = both. Default direct."
+                            enum: [direct, reaction, any]
+                            unspec: true
+                        player_attacks:
+                            desc: "Plain melee swings (no elemental_infusion) count as a physical normal attack: none = never, genshin_only = only with one of our weapons (sword, claymore, polearm, the fulkor_lib:weapon/... tags) in the main hand, all = any swing (fists, vanilla and modded weapons). Default genshin_only."
+                            enum: [none, genshin_only, all]
+                            unspec: true
+                        target_condition:
+                            desc: "Checked on the one hit."
+                            link: entity_condition
+                        bientity_condition:
+                            desc: "Actor = you, target = the one hit."
+                            link: bientity_condition
+                        damage_condition:
+                            desc: "Checked on the hit (e.g. fulkor_lib:genshin_hit with lunar or reaction)."
+                            link: damage_condition
+                        cooldown:
+                            desc: "Ticks before it can trigger again."
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_on_stellar_vortex:
+                        event:
+                            desc: "Your Stellar Vortex appeared, levelled up or exploded. One or a list. Leave out = any."
+                            or:
+                              - enum: [appeared, levelled, exploded]
+                              - type: list
+                                vals:
+                                    enum: [appeared, levelled, exploded]
+                            unspec: true
+                        entity_action:
+                            desc: "Runs on the holder."
+                            link: entity_action
+                        cooldown:
+                            desc: "Ticks between triggers."
+                            type: integer
+                            default: 0
                     string-fulkor_lib:action_on_event:
                         event:
                             desc: "The event id(s). Built-in: fulkor_lib:domain_start, domain_wave, domain_complete, domain_fail, party_join, party_leave."
@@ -13129,6 +13938,26 @@ links:
                         portrait:
                             desc: "Picture for the team screens instead of the item icon: a texture under textures/gui/ (no .png), e.g. my_pack:portraits/hu_tao. Optional: textures/gui/genshin/<character>/portrait.png is used automatically."
                             type: string
+                            unspec: true
+                        nodkrai:
+                            desc: "Moonsign / Lunar. moonsign = adds 1 to the team's moonsign (2+ = Ascendant). lunar = adds 1 AND unlocks Lunar Reactions (Lunar-Charged, Lunar-Bloom, Lunar-Crystallize). Your own team of 4 only; memosprites never count."
+                            enum: [none, moonsign, lunar]
+                            default: none
+                        snezhnaya:
+                            desc: "Stellar. stellar = a Linchpin: your team turns Superconduct into Stellar-Conduct (a Polestar Field) and Cryo Swirl into Stellar Swirl (a Stellar Vortex); one Linchpin of any element unlocks both. radiance = can be in a Radiance state (powers check it with fulkor_lib:radiance). stellar_radiance = both. Own team of 4; memosprites never count."
+                            enum: [none, stellar, radiance, stellar_radiance]
+                            default: none
+                        weapon_group:
+                            desc: "The element application cooldown (ICD) group of this character's Genshin bow and catalyst hits: a group from a fulkor_lib:application_cooldown power. Default: default (every 3rd hit or 2.5 s)."
+                            type: string
+                            unspec: true
+                        team_group:
+                            desc: "Groups this character belongs to (one name or a list, e.g. my_pack:hexerei), counted by the in_team condition (e.g. buffs for 2 Hexerei characters in the team). As a condition: the on-field character is in one of them."
+                            or:
+                              - type: string
+                              - type: list
+                                vals:
+                                    type: string
                             unspec: true
                     string-fulkor_lib:action_when_healed:
                         entity_action:
@@ -13333,6 +14162,72 @@ links:
                             unspec: true
                         compare_to:
                             desc: Checked against the amount.
+                            unspec: true
+                            or:
+                              - type: number
+                              - title: expression
+                                link: expression
+                        cooldown:
+                            desc: Ticks between triggers.
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_on_element_applied:
+                        entity_action:
+                            desc: "The holder applied an element (a Genshin hit with apply_element and a gauge, reaction or not, or Swirl's Cryo spread). Runs on the holder."
+                            link: entity_action
+                        target_action:
+                            desc: Runs on the one the element was applied to.
+                            link: entity_action
+                        bientity_action:
+                            desc: Actor = the holder, target = the other side.
+                            link: bientity_action
+                        element:
+                            desc: Only for these elements.
+                            link: genshin_element_or_list
+                        category:
+                            desc: Only for this kind of hit (Swirl's Cryo spread is none).
+                            link: genshin_category
+                            unspec: true
+                        comparison:
+                            desc: How the gauge is compared to compare_to.
+                            link: comparison
+                            default: 3
+                            unspec: true
+                        compare_to:
+                            desc: Checked against the gauge applied.
+                            unspec: true
+                            or:
+                              - type: number
+                              - title: expression
+                                link: expression
+                        cooldown:
+                            desc: Ticks between triggers.
+                            type: integer
+                            default: 0
+                    string-fulkor_lib:action_when_element_applied:
+                        entity_action:
+                            desc: "An element was applied to the holder. Runs on the holder."
+                            link: entity_action
+                        attacker_action:
+                            desc: Runs on the one who applied it.
+                            link: entity_action
+                        bientity_action:
+                            desc: Actor = the other side, target = the holder.
+                            link: bientity_action
+                        element:
+                            desc: Only for these elements.
+                            link: genshin_element_or_list
+                        category:
+                            desc: Only for this kind of hit (Swirl's Cryo spread is none).
+                            link: genshin_category
+                            unspec: true
+                        comparison:
+                            desc: How the gauge is compared to compare_to.
+                            link: comparison
+                            default: 3
+                            unspec: true
+                        compare_to:
+                            desc: Checked against the gauge applied.
                             unspec: true
                             or:
                               - type: number
@@ -14070,7 +14965,7 @@ links:
                             desc: The identifier of the projectile or entity that will be launched.
                             helper:
                                 title: Projectile
-                                id: enums
+                                id: meta
                                 list: [projectile_type,mob_type]
                             link: identifier
                         texture_location:
@@ -14677,10 +15572,133 @@ links:
                     string-origins:recipe:
                         recipe:
                             link: crafting_recipe
+                    string-origins:modify_entity_render:
+                        entity_type:
+                            href: https://0vergrown.github.io/Handbook/docs/datapack/powers/modify_entity_render
+                            desc: "Other entities look like this kind of entity, but ONLY to the holder (a creeper can be a chicken to you and still explode). Also called apoli:perceive_as."
+                            link: entity_type
+                            unspec: true
+                        nbt:
+                            desc: "Data for the look, like /summon (e.g. a horse's Variant)."
+                            link: nbt
+                            unspec: true
+                        entity_data:
+                            desc: "Data for the look in the apoli:modify_entity_data way (custom_name, variant, color...)."
+                            type: list
+                            vals:
+                                type: object
+                            default: []
+                        powers:
+                            desc: "Render powers lent to the shown entity (e.g. apoli:custom_model_render), so only you see its custom model."
+                            link: meta_power_id_array
+                            default: []
+                        entity_condition:
+                            desc: "Only entities that pass this look different."
+                            link: entity_condition
+                        bientity_condition:
+                            desc: "Only entities that pass this (actor = the holder, target = the other entity) look different."
+                            link: bientity_condition
+                    string-origins:modify_loot_table:
+                        loot_table:
+                            href: https://0vergrown.github.io/Handbook/docs/datapack/powers/modify_loot_table
+                            desc: "Which loot tables to change (an id, a pattern, or a list). Changes them in place: add / remove / change pools and entries, or replace the whole table."
+                            or:
+                              - link: identifier
+                              - type: list
+                                vals:
+                                    link: identifier
+                            unspec: true
+                        replace:
+                            desc: "Use another loot table instead: its id. The old replace_loot_table form (a map of old table id to new table id) still works too."
+                            or:
+                              - title: table
+                                link: meta_loot_table
+                              - title: map
+                                type: object
+                                extra:
+                                    link: meta_key_value_regex
+                            unspec: true
+                        add_pools:
+                            desc: "Loot pools to add (vanilla pool format)."
+                            type: list
+                            vals:
+                                type: object
+                            default: []
+                        modify_pools:
+                            desc: "Changes to existing pools."
+                            type: list
+                            vals:
+                                type: object
+                                props:
+                                    pool:
+                                        desc: "Which pool: its number (from 0) or a matcher {item, tag, loot_table, type} for an entry inside it."
+                                        required: true
+                                        or:
+                                          - type: integer
+                                          - type: object
+                                    rolls:
+                                        desc: "New rolls (number provider)."
+                                        type: object
+                                        unspec: true
+                                    bonus_rolls:
+                                        desc: "New bonus rolls (number provider)."
+                                        type: object
+                                        unspec: true
+                                    add_entries:
+                                        desc: "Entries to add (vanilla entry format)."
+                                        type: list
+                                        vals:
+                                            type: object
+                                    remove_entries:
+                                        desc: "Entries to remove: numbers or matchers {item, tag, loot_table, type}."
+                                        type: list
+                                        vals:
+                                            type: object
+                                    modify_entries:
+                                        desc: "Entry changes: {entry (number or matcher), replace (an entry), weight, quality, add_conditions, add_functions}."
+                                        type: list
+                                        vals:
+                                            type: object
+                                    add_conditions:
+                                        desc: "Loot conditions added to the pool."
+                                        type: list
+                                        vals:
+                                            type: object
+                                    add_functions:
+                                        desc: "Loot functions added to the pool."
+                                        type: list
+                                        vals:
+                                            type: object
+                            default: []
+                        remove_pools:
+                            desc: "Pools to remove: numbers (from 0) or matchers {item, tag, loot_table, type}."
+                            type: list
+                            vals:
+                                type: object
+                            default: []
+                        add_functions:
+                            desc: "Loot functions run on the whole table's drops."
+                            type: list
+                            vals:
+                                type: object
+                            default: []
+                        bientity_condition:
+                            desc: "Only when this passes (actor and target of the loot context)."
+                            link: bientity_condition
+                        block_condition:
+                            desc: "Only when the loot context's block passes this."
+                            link: block_condition
+                        item_condition:
+                            desc: "Only when the loot context's item passes this."
+                            link: item_condition
+                        priority:
+                            desc: "Order when several apply."
+                            type: integer
+                            default: 0
                     string-origins:replace_loot_table:
                         bientity_condition:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/replace_loot_table/
-                            desc: If specified, the loot tables will only be replaced if this condition is fulfilled by either or both ’actor’ and ’target’ entities.
+                            desc: (Old name of apoli:modify_loot_table; still works.) If specified, the loot tables will only be replaced if this condition is fulfilled by either or both ’actor’ and ’target’ entities.
                             link: bientity_condition
                         item_condition:
                             desc: If specified, the loot tables will only be replaced if the item in the context of the loot tables fulfill this condition.
@@ -14936,7 +15954,7 @@ links:
                             desc: Specifies the location of the shader resource file to use.
                             helper:
                                 title: Post-Processing Shader
-                                id: enums
+                                id: meta
                                 list: shader
                                 folder: assets/shaders/post
                             link: identifier
@@ -15248,6 +16266,15 @@ links:
                         turn_off_condition:
                             desc: "The player has to pass this to switch the toggle off with its key. It doesn't affect switching on."
                             link: entity_condition
+                        turn_on_action:
+                            desc: "Runs on the entity when the toggle turns on."
+                            link: entity_action
+                        turn_off_action:
+                            desc: "Runs on the entity when the toggle turns off."
+                            link: entity_action
+                        tick_action:
+                            desc: "Runs on the entity every tick while the toggle is on."
+                            link: entity_action
                     string-origins:tooltip:
                         item_condition:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/tooltip/
@@ -17072,6 +18099,11 @@ links:
                         entity_action:
                             desc: If specified, this action will be executed on the entity when death is prevented.
                             link: entity_action
+                    string-origins:prevent_totem_pop:
+                        damage_condition:
+                            href: https://0vergrown.github.io/Handbook/docs/datapack/powers/prevent_totem_pop
+                            desc: "A held Totem of Undying doesn't save the holder: lethal damage still kills and the totem stays in the hand. Only for damage that passes this condition, if set. apoli:prevent_death still saves you (and you keep the totem)."
+                            link: damage_condition
                     string-origins:prevent_elytra_flight:
                         entity_action:
                             href: https://0vergrown.github.io/Handbook/docs/datapack/powers/prevent_elytra_flight/
@@ -17215,13 +18247,13 @@ links:
                             or:
                               - title: single
                                 aliases: [enum,string]
-                                id: enums
+                                id: meta
                                 link: level_event
                               - title: multiple
                                 aliases: [list]
                                 type: list
                                 vals:
-                                    id: enums
+                                    id: meta
                                     link: level_event
                     string-origins:prevent_powers:
                         update_rate:
@@ -17429,7 +18461,7 @@ links:
                                         desc: The slot to change, named the way your accessory mod names it. Trinkets uses group/slot (hand/ring), and Accessories and Curios use the slot name alone (ring).
                                         helper:
                                             title: Accessory Slot
-                                            id: enums
+                                            id: meta
                                             list: accessory_slot_string
                                         link: identifier
                                         required: true
@@ -17631,13 +18663,13 @@ links:
             group:
                 helper:
                     title: Group Slot
-                    id: enums
+                    id: meta
                     list: slot
                 link: identifier
             slot:
                 helper:
                     title: Slot Type
-                    id: enums
+                    id: meta
                     list: accessory_slot_type
                 link: identifier
             index:
@@ -17651,7 +18683,7 @@ links:
             aliases: [string]
             helper:
                 title: Accessory Slot
-                id: enums
+                id: meta
                 list: accessory_slot_string
             link: identifier
           - title: advanced
@@ -17662,7 +18694,7 @@ links:
             vals:
                 helper:
                     title: Accessory Slot
-                    id: enums
+                    id: meta
                     list: accessory_slot_string
                 link: identifier
           - title: advanced_list
@@ -17706,7 +18738,7 @@ links:
     advancement:
         helper:
             title: Advancement
-            id: enums
+            id: meta
             list: advancement
             folder: advancements
         link: identifier
@@ -17882,13 +18914,13 @@ links:
     biome:
         helper:
             title: Biome
-            id: enums
+            id: meta
             list: biome
         link: identifier
     biome_tag:
         helper:
             title: Biome Tag
-            id: enums
+            id: meta
             list: biome_tag
             folder: tags/biomes
         link: identifier
@@ -17896,13 +18928,13 @@ links:
         enum: ['up','down','north','south','east','west']
         unspec: true
     block_state:
-        id: enums
+        id: meta
         link: block_state
         unspec: true
     body_part:
         helper:
             title: Body Parts
-            id: enums
+            id: meta
             list: body_parts
         link: meta_key
     boolean_optional:
@@ -19306,13 +20338,13 @@ links:
     fulkor_screen_color:
         helper:
             title: Color
-            id: enums
+            id: meta
             list: fulkor_screen_color_names
         type: string
     fulkor_screen_keep_entry:
         helper:
             title: Color
-            id: enums
+            id: meta
             list: fulkor_screen_color_names
         unspec: true
         or:
@@ -19346,7 +20378,7 @@ links:
     fulkor_sound_event_or_list:
         helper:
             title: Sound Event
-            id: enum_sound_event
+            id: meta
             list: sound_events
         unspec: true
         or:
@@ -19384,7 +20416,7 @@ links:
     fulkor_attribute_target:
         helper:
             title: Attribute
-            id: enums
+            id: meta
             list: attribute
         unspec: true
         or:
@@ -19401,7 +20433,7 @@ links:
     genshin_aura:
         enum: [pyro, hydro, electro, cryo, dendro, quicken]
     genshin_reaction:
-        enum: [melt, vaporize, overloaded, electro_charged, superconduct, frozen, swirl, crystallize, shatter, burning, bloom, quicken, aggravate, spread, hyperbloom, burgeon]
+        enum: [melt, vaporize, overloaded, electro_charged, superconduct, frozen, swirl, crystallize, shatter, burning, bloom, quicken, aggravate, spread, hyperbloom, burgeon, lunar_charged, lunar_bloom, lunar_crystallize, stellar_conduct, stellar_swirl]
     genshin_category:
         enum: [none, normal_attack, charged_attack, plunging_attack, skill, burst]
     genshin_stat:
@@ -19449,6 +20481,13 @@ links:
           - bloom_damage_bonus
           - hyperbloom_damage_bonus
           - burgeon_damage_bonus
+          - lunar_damage_bonus
+          - lunar_charged_damage_bonus
+          - lunar_bloom_damage_bonus
+          - lunar_crystallize_damage_bonus
+          - stellar_damage_bonus
+          - stellar_conduct_damage_bonus
+          - stellar_swirl_damage_bonus
     genshin_hud:
         enum: [skill, burst, burst_energy]
     genshin_element_or_list:
@@ -19567,7 +20606,7 @@ links:
                 link: block_condition
     container_type:
         href: https://0vergrown.github.io/Handbook/docs/datapack/data-types/container-type
-        id: enums
+        id: meta
         link: container_type
     crafting_recipe:
         desc: The type of recipe.
@@ -19604,20 +20643,20 @@ links:
     damage_source_name:
         helper:
             title: Damage Source Name
-            id: enums
+            id: meta
             list: damage_source_name
         link: ingredient_key
     damage_type:
         helper:
             title: Damage Type
-            id: enums
+            id: meta
             list: damage_type
             folder: damage_type
         link: identifier
     damage_type_tag:
         helper:
             title: Damage Type Tag
-            id: enums
+            id: meta
             list: damage_type_tag
             folder: tags/damage_types
         link: identifier
@@ -19635,7 +20674,7 @@ links:
     dimension:
         helper:
             title: Dimension
-            id: enums
+            id: meta
             list: dimension
         link: identifier
     easing:
@@ -19663,7 +20702,7 @@ links:
     enchantment:
         helper:
             title: Enchantment
-            id: enums
+            id: meta
             list: enchantment
         link: identifier
     entity_action_target:
@@ -19674,13 +20713,13 @@ links:
     entity_type:
         helper:
             title: Entity Type
-            id: enums
+            id: meta
             list: [mob_type,object_entity,projectile_type,fulkor_entity_type]
         link: identifier
     entity_type_tag:
         helper:
             title: Entity Type Tag
-            id: enums
+            id: meta
             list: entity_type_tag
             folder: tags/entity_types
         link: identifier
@@ -19726,7 +20765,7 @@ links:
                             desc: Item tag to be used, e.g. arrows.
                             helper:
                                 title: Item Tag
-                                id: enums
+                                id: meta
                                 list: item_tag_files
                                 folder: tags/items
                             link: identifier
@@ -19783,18 +20822,18 @@ links:
     features:
         helper:
             title: Features
-            id: enums
+            id: meta
             list: features
         link: identifier
     fluid:
         helper:
             title: Fluid
-            id: enums
+            id: meta
             list: fluid_vanilla
             folder: tags/fluids
         link: meta_key
     fluid_vanilla:
-        id: enums
+        id: meta
         link: fluid_vanilla
     fluid_handling:
         desc: |
@@ -19842,13 +20881,13 @@ links:
     game_event:
         helper:
             title: Game Event
-            id: enums
+            id: meta
             list: game_event
         link: identifier
     game_event_tag:
         helper:
             title: Game Event Tag
-            id: enums
+            id: meta
             list: game_event_tag
             folder: tags/game_events
         link: identifier
@@ -20075,7 +21114,7 @@ links:
     game_rule:
         helper:
             title: Game Rule
-            id: enums
+            id: meta
             list: game_rule
         type: string
     identifier:
@@ -20121,7 +21160,7 @@ links:
                     desc: ID of an item tag.
                     helper:
                         title: Item Tag
-                        id: enums
+                        id: meta
                         list: item_tag_files
                         folder: tags/items
                     link: identifier
@@ -20147,7 +21186,7 @@ links:
                         desc: ID of an item tag.
                         helper:
                             title: Item Tag
-                            id: enums
+                            id: meta
                             list: item_tag_files
                             folder: tags/items
                         link: identifier
@@ -20170,7 +21209,7 @@ links:
                     desc: ID of an item tag.
                     helper:
                         title: Item Tag
-                        id: enums
+                        id: meta
                         list: item_tag_files
                         folder: tags/items
                     link: identifier
@@ -20196,7 +21235,7 @@ links:
                         desc: ID of an item tag.
                         helper:
                             title: Item Tag
-                            id: enums
+                            id: meta
                             list: item_tag_files
                             folder: tags/items
                         link: identifier
@@ -20227,7 +21266,7 @@ links:
         enum: ['inventory','power']
     item_slot:
         href: https://0vergrown.github.io/Handbook/docs/datapack/data-types/item-slot
-        desc: Represents a slot from an entity or container's inventory. Refer to the doc for more information.
+        desc: Represents a slot from an entity or container's inventory. Refer to the doc for more information. Players also have player.cursor (the item held on the mouse) and player.crafting.0 to player.crafting.3 (the 2x2 crafting grid).
         type: string
     item_stack:
         type: object
@@ -20430,19 +21469,19 @@ links:
     meta_attribute:
         helper:
             title: Attribute
-            id: enums
+            id: meta
             list: attribute
         link: identifier
     meta_block_id:
         helper:
             title: Block
-            id: enum_blocks
+            id: meta
             list: blocks
         link: identifier
     meta_block_tag:
         helper:
             title: Block Tag
-            id: enums
+            id: meta
             list: block_tag
             folder: tags/blocks
         link: identifier
@@ -20496,7 +21535,7 @@ links:
     meta_fluid_tag:
         helper:
             title: Fluid Tag
-            id: enums
+            id: meta
             list: fluid_tag
             folder: tags/fluids
         link: identifier
@@ -20539,7 +21578,7 @@ links:
     meta_keybind:
         helper:
             title: Keybinds
-            id: enums
+            id: meta
             list: meta_keybind
         link: meta_key
     meta_local_power_id:
@@ -20556,20 +21595,20 @@ links:
         desc: A version name such as 1.21.1 or 1.20.1, compared with comparison.
         helper:
             title: Minecraft Version
-            id: enums
+            id: meta
             list: mc_version
         link: meta_key
     meta_origin_id:
         helper:
             title: Origin
-            id: enums
+            id: meta
             list: origins
             folder: origins
         link: identifier
     meta_origin_layer_id:
         helper:
             title: Origin Layer
-            id: enums
+            id: meta
             list: origin_layers
             folder: origin_layers
         link: identifier
@@ -20578,7 +21617,7 @@ links:
     meta_power_id:
         helper:
             title: Power
-            id: enums
+            id: meta
             list: powers
             folder: powers
         link: identifier
@@ -20644,13 +21683,13 @@ links:
     meta_sound_event:
         helper:
             title: Sound Event
-            id: enum_sound_event
+            id: meta
             list: sound_events
         link: identifier
     meta_texture:
         helper:
             title: Texture
-            id: enum_textures
+            id: meta
             list: textures
             folder: assets/textures
         link: identifier
@@ -20659,14 +21698,14 @@ links:
         unspec: true
         helper:
             title: World Data Version
-            id: enums
+            id: meta
             list: world_data_version
         type: integer
         min: 0
     mob_type:
         helper:
             title: Mob Type
-            id: enums
+            id: meta
             list: mob_type
         link: identifier
     model_animation:
@@ -20935,7 +21974,7 @@ links:
         unspec: true
         or:
           - title: simple
-            id: enums
+            id: meta
             link: particle_type
           - title: advanced
             type: object
@@ -21083,7 +22122,7 @@ links:
                     desc: The namespace and ID of the particle type.
                     helper:
                         title: Particle Type
-                        id: enums
+                        id: meta
                         link: particle_type
                     link: identifier
                 params:
@@ -21093,13 +22132,13 @@ links:
     particle_type:
         helper:
             title: Particle Type
-            id: enums
+            id: meta
             list: particle_type
         link: identifier
     player_abilities:
         href: https://0vergrown.github.io/Handbook/docs/datapack/data-types/player-abilities
         desc: A String used to represent a player's ability.
-        id: enums
+        id: meta
         link: player_abilities
     player_model_type:
         desc: A String used to pick one of the two vanilla player skin models.
@@ -21252,7 +22291,7 @@ links:
     projectile_type:
         helper:
             title: Projectile Type
-            id: enums
+            id: meta
             list: projectile_type
         link: identifier
     radial_menu_entry:
@@ -21508,7 +22547,7 @@ links:
             A scale type is written apoli:base. A pehkui: namespace resolves to the matching Apoli type, so ids copied from a Pehkui pack keep working.
         helper:
             title: Scale Type
-            id: enums
+            id: meta
             list: scale_type
         link: identifier
     script_params:
@@ -21560,7 +22599,7 @@ links:
         enum: ['collider','outline','visual']
     sound_category:
         desc: If specified, this specifies the category and options the sound event falls under. Otherwise, uses the category specified in the entity that invoked this action.
-        id: enums
+        id: meta
         link: sound_category
         unspec: true
     space:
@@ -21576,7 +22615,7 @@ links:
                 type:
                     desc: The type of the statistic.
                     href: https://minecraft.wiki/w/Statistics#Statistic_types_and_names
-                    id: enums
+                    id: meta
                     link: statistic
                 id:
                     desc: The name of what is tracked by the statistic.
@@ -21588,12 +22627,12 @@ links:
                     const: "custom"
                 id:
                     desc: The name of the custom statistic.
-                    id: enums
+                    id: meta
                     link: statistic_custom
     status_effect:
         helper:
             title: Status Effect
-            id: enums
+            id: meta
             list: status_effect
             folder: effects
         link: identifier
@@ -21677,14 +22716,14 @@ links:
     structure:
         helper:
             title: Structure
-            id: enums
+            id: meta
             list: structure
         link: identifier
     structure_tag:
         helper:
             title: Structure Tag
             folder: tags/structures
-            id: enums
+            id: meta
             list: structure_tag
         link: identifier
     team:

@@ -13,6 +13,14 @@ props:
             id: powers
             link: meta_power_id
         required: true
+    amplifier_powers:
+        desc: "Different powers per level: the amplifier (0 = level I, 1 = level II...) as the key, a list of power ids as the value. Granted on top of powers while the effect has that amplifier."
+        type: object
+        extra:
+            type: list
+            vals:
+                link: meta_power_id
+        unspec: true
     r:
         desc: Red part of the effect’s colour, from 0 to 1.
         type: number
